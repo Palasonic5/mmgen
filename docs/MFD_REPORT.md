@@ -4735,10 +4735,10 @@ evaluation + T3 first (Slurm refuses `scontrol top`, so the queue order itself c
   gradients; stops after 1 and 2 of 3): evaluation losses, best step, final weights and snapshots identical to the uninterrupted run
   (max difference 0). The early-stopping counter was 0 at every stop there; 27188022 (high lr) stops with a non-zero counter but its uninterrupted run never stops early, so it cannot decide; the decisive test is 27199482 (lr 0: the loss cannot improve, so patience 2 must stop after epoch 3 with or without a restart after epoch 2). The fp16 scaler is tested on the GPU in each gate.
 
-### 26.3 T3 FP32 / FP16 latency (interim: Arts done 2026-12-19; Instruments running, Games queued)
+### 26.3 T3 FP32 / FP16 latency (interim: Arts, Instruments done 2026-12-19; Games running)
 
-NVIDIA H200, job 26994964 (the H200 jobs started before the A100 ones), 3 passes, end-to-end ms/user; batch 1 on 2,000 users, batch 64 on 6,400.
-Files `timing/r26/Arts/time_mdmfd_cfast_{fp32,fp16}.json`; equality `timing/r26/fp_equal.json` (`sbatch/tools/r26_fp_equal.py`).
+NVIDIA H200, jobs 26994964 (Arts) / 26994966 (Instruments) (the H200 jobs started before the A100 ones), 3 passes, end-to-end ms/user; batch 1 on 2,000 users, batch 64 on 6,400.
+Files `timing/r26/<D>/time_mdmfd_cfast_{fp32,fp16}.json`; equality `timing/r26/fp_equal.json` (`sbatch/tools/r26_fp_equal.py`).
 
 | Arts | batch | FP32 | FP16 | FP32 / FP16 | top-10 overlap | HR@10 FP32 / FP16 (timed users) |
 |---|---|---|---|---|---|---|
@@ -4749,3 +4749,12 @@ Files `timing/r26/Arts/time_mdmfd_cfast_{fp32,fp16}.json`; equality `timing/r26/
 
 MD-MFD vs MQL4GRec (GPU-constrained): batch 1 8.5x (FP32) / 8.3x (FP16); batch 64 21.8x / 28.3x. FP16 is stable (no BF16 needed) but slower at
 batch 1 for both methods; the FP32 anchor is unchanged between the two runs (MD-MFD-type anchor 10.41 / 10.43 ms), so it is not a slower GPU.
+
+| Instruments | batch | FP32 | FP16 | FP32 / FP16 | top-10 overlap | HR@10 FP32 / FP16 (timed users) |
+|---|---|---|---|---|---|---|
+| MD-MFD (K = 50) | 1 | 13.98 | 15.54 | 0.90x | 0.9970 | 0.1400 / 0.1400 |
+| MD-MFD (K = 50) | 64 | 2.01 | 1.54 | 1.30x | 0.9968 | 0.1402 / 0.1405 (0 lost, 2 gained) |
+| MQL4GRec (GPU-constrained) | 1 | 116.00 | 131.34 | 0.88x | 0.9934 | 0.1360 / 0.1360 |
+| MQL4GRec (GPU-constrained) | 64 | 52.70 | 53.06 | 0.99x | 0.9935 | 0.1352 / 0.1355 (1 lost, 3 gained) |
+
+MD-MFD vs MQL4GRec (GPU-constrained), Instruments: batch 1 8.3x (FP32) / 8.5x (FP16); batch 64 26.2x / 34.4x. Same pattern as Arts.

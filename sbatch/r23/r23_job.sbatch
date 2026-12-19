@@ -39,6 +39,10 @@ case $STEP in
   time26)  # round 26 T3: FP32 / FP16 latency -> timing/r26/<D>/time_<TAG>_<dtype>.json (+ lists for the equality check). Per dtype in
            # DTYPES: a 256-user smoke pass (1 repeat; fails fast), then batch 1 (fixed 2,000-user subset) and 64 (first B64 users), 3 passes.
            T26=$RUNS/timing/${OUT26:-r26}; O26=$T26/$D; mkdir -p $O26; CMD="export R23_OUT=$T26; "   # OUT26=r26_a100 = the A100 runs (2026-12-19)
+           # REPEATS=auto (SynGR + MD-MFD + MQL4GRec in one job, must end < 2 h): 2 passes on an H200, 1 on slower GPUs; subsets never change
+           if [ "${REPEATS:-3}" = auto ]; then
+             case "$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1)" in *H200*) REPEATS=2 ;; *) REPEATS=1 ;; esac; echo "REPEATS=$REPEATS"
+           fi
            for DT in ${DTYPES:-fp32 fp16}; do
              CMD="$CMD python -u r23_timing.py --mode time --dataset $D --methods $METHODS --batches 1,64 --repeats 1 --warmup 64 --limit 256 \
                     --dtype $DT --b64_users ${B64:-6400} --out_file $O26/smoke_${TAG}_$DT.json && \

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Round 26 T1: driver between the parts of ONE SynGR training (CPU, read + submit only). Submitted with --dependency=afterany:<part job>:
 #   R="<D>:<SEED>:<SETTING>:<TFV>" PART=<n> sbatch --dependency=afterany:<job> --export=ALL sbatch/syngr/syngr_next.sbatch
-#   trained (final model + trainer_state.json)  -> code447: A100 latency job (T3); all 3 datasets of the run trained -> syngr_stage (once)
+#   trained (final model + trainer_state.json)  -> code447: latency job (T3: SynGR + MD-MFD + MQL4GRec together, H200 or A100); all 3 datasets of the run trained -> syngr_stage (once)
 #   complete checkpoint further than at the last part -> next part (syngr_pack, resumes) + the next driver
 #   no progress                                  -> stop with exit 1 (a real failure; syngr_watch.py reports it), nothing is resubmitted
 # The end state of the part does not matter (clean stop, TIMEOUT, cancelled for low GPU use, node failure): only its checkpoints do.
@@ -44,9 +44,10 @@ prev = max([h["step"] for h in hist], default=0)
 if trained(D):
     log(f"SynGR {R}: TRAINED after part {PART}")
     if RUN == "code447" and S == "42":
-        j = sub("--partition=a100_tandon", "--gres=gpu:a100:1", f"{REPO}/sbatch/r23/r23_job.sbatch", D=D, STEP="time26", CODE=f"{RUNS}/timing/r23/code_4edb785",
-                METHODS="opt@r25_sel__ema999hr:50,SynGR", TAG="mdmfd_syngr", DTYPES="fp32 fp16", OUT26="r26_a100", B64="3200", SYNGR_RUN=RUN)
-        log(f"T3 latency A100 {D} MD-MFD + SynGR (timing/r26_a100): {j}")
+        j = sub("--partition=h200_tandon,a100_tandon", "--gres=gpu:1", f"{REPO}/sbatch/r23/r23_job.sbatch", D=D, STEP="time26", CODE=f"{RUNS}/timing/r23/code_4edb785",
+                METHODS="opt@r25_sel__ema999hr:50,Cfast,SynGR", TAG="mdmfd_cfast_syngr", DTYPES="fp32 fp16", OUT26="r26_syngr", B64="6400",
+                REPEATS="auto", SYNGR_RUN=RUN)       # one job, same user subsets as the main H200 table (user, 2026-12-19)
+        log(f"T3 latency joint {D} MD-MFD + MQL4GRec + SynGR (timing/r26_syngr): {j}")
     if all(trained(x) for x in ("Arts", "Instruments", "Games")):
         try:
             if not DRY:

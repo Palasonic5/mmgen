@@ -883,3 +883,4 @@ commit. Internal codes appear there only in its §10 mapping table.**
 | (this) | SynGR code setting: OOM on 80 GB fixed in the wrapper (SYNGR_SPLIT=4, gradient-equal), split_test.py; Games code resubmitted (27205744, driver 27205745) |
 | (this) | SynGR early-stopping resume test 27199482 passed (§26.2): all resume state covered except the fp16 scaler (GPU gate) |
 | (this) | §26.3 T3 latency Games: H200 comparison MD-MFD vs MQL4GRec complete |
+| (this) | T3: standalone A100 jobs cancelled (user: H200 table = main); SynGR latency = one job with MD-MFD + MQL4GRec (r23_job REPEATS=auto, OUT26=r26_syngr), code drivers replaced (27207977–79) |

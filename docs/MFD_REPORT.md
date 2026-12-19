@@ -4743,7 +4743,12 @@ evaluation + T3 first (Slurm refuses `scontrol top`, so the queue order itself c
   93, 2 and 4 chunks): loss difference <= 2.4e-7, relative gradient difference <= 1.8e-6. Paper setting: no split. Resubmitted: Games code
   27205744, driver 27205745; the queued Arts / Instruments code runs take the fix at job start.
 
-### 26.3 T3 FP32 / FP16 latency (H200 done 2026-12-19, all three datasets; A100 and SynGR pending)
+- **2026-12-19 (user): A100 latency jobs 27182564–66 cancelled; the H200 table (§26.3) is the main latency result.** SynGR is timed after its training in
+  ONE job per dataset with MD-MFD and MQL4GRec (GPU-constrained), fp32 + fp16, batch 1 and 64, the same user subsets as §26.3 (2,000 / 6,400), on an
+  H200 or A100, whichever starts first -> `timing/r26_syngr/`; its speedup vs MD-MFD is read from that job only. To end within 2 h the passes are 2 on
+  an H200 and 1 on an A100 (REPEATS=auto) instead of 3; the subsets are not reduced. Code-setting drivers replaced: 27207977 (Games) / 78 (Arts) / 79 (Instruments).
+
+### 26.3 T3 FP32 / FP16 latency (main latency result: H200, done 2026-12-19, all three datasets; SynGR pending)
 
 NVIDIA H200, jobs 26994964 (Arts) / 26994966 (Instruments) / 26994968 (Games) (the H200 jobs started before the A100 ones), 3 passes, end-to-end ms/user; batch 1 on 2,000 users, batch 64 on 6,400.
 Files `timing/r26/<D>/time_mdmfd_cfast_{fp32,fp16}.json`; equality `timing/r26/fp_equal.json` (`sbatch/tools/r26_fp_equal.py`).

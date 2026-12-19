@@ -51,6 +51,9 @@ from utils import parse_dataset_args, parse_global_args, parse_train_args  # noq
 
 from models.model import SynergisticT5  # noqa: E402  (SynGR)
 import fast_mask  # noqa: E402
+import prefetch  # noqa: E402
+
+HELPERS = int(os.environ.get("SYNGR_PREFETCH", "5"))                     # tokenisation helper processes (same batches), 0 = off
 
 FAST = os.environ.get("SYNGR_FAST_MASK", "1")                            # 1 = batched masking (identical result), 0 = SynGR's loop, 2 = loop + compare
 _orig_mask = SynergisticT5._get_dominant_mask
@@ -136,6 +139,7 @@ class SnapCallback(TrainerCallback):
         if ep in STOP_AT or (self.deadline and now + need > self.deadline):
             print(f"[partial] clean stop after epoch {ep} (epoch {self.epoch_s[-1] / 3600:.2f} h): resume from {ck}", flush=True)
             sys.stdout.flush()
+            prefetch.stop()
             os._exit(RC_PARTIAL)                                         # no final save: the run dir must not look trained
 
     def _save(self, d):
@@ -186,6 +190,17 @@ transformers.trainer_callback.TrainerState.load_from_json = classmethod(_load_js
 class WrappedTrainer(_Trainer):
     _w = None
 
+    def get_train_dataloader(self):
+        if HELPERS <= 0:
+            return super().get_train_dataloader()
+        prefetch.start(self.data_collator, HELPERS)
+        keep, self.data_collator = self.data_collator, prefetch.submit
+        try:
+            dl = super().get_train_dataloader()
+        finally:
+            self.data_collator = keep
+        return prefetch.Lookahead(dl, 2 * HELPERS)
+
     def training_step(self, model, inputs, num_items_in_batch=None):
         """SYNGR_SPLIT = n (2026-12-19): the shipped micro-batch of 2,048 needs > 80 GB; run it as n chunks, each loss weighted by its share of
         the examples. SynGR's losses are per-example means (2-way contrast with the example's own variants, no in-batch negatives; all labels
@@ -235,7 +250,7 @@ class WrappedTrainer(_Trainer):
             "transformers": transformers.__version__, "torch": torch.__version__,
             "model_accepts_loss_kwargs": getattr(self, "model_accepts_loss_kwargs", "n/a (<4.46)"),
             "per_device_batch": a.per_device_train_batch_size, "grad_accum": a.gradient_accumulation_steps,
-            "split": SPLIT, "fast_mask": FAST, "world_size": a.world_size, "effective_batch": a.per_device_train_batch_size * a.gradient_accumulation_steps * a.world_size,
+            "split": SPLIT, "fast_mask": FAST, "prefetch": HELPERS, "world_size": a.world_size, "effective_batch": a.per_device_train_batch_size * a.gradient_accumulation_steps * a.world_size,
             "lr": a.learning_rate, "epochs": a.num_train_epochs, "warmup_ratio": a.warmup_ratio, "weight_decay": a.weight_decay,
             "lr_scheduler": str(a.lr_scheduler_type), "fp16": a.fp16, "max_grad_norm": a.max_grad_norm, "seed": a.seed,
             "metric_for_best_model": a.metric_for_best_model, "load_best_model_at_end": a.load_best_model_at_end,

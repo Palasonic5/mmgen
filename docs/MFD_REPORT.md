@@ -4756,6 +4756,13 @@ evaluation + T3 first (Slurm refuses `scontrol top`, so the queue order itself c
   Running jobs switched in place (`sbatch/syngr/syngr_inplace.sh`): Arts code 27067756 resumed from epoch 1, Games paper 27067755 restarted within
   epoch 1; the queued runs take it at start. FP16 resume tests on the GPU (inside the gates): Games paper and Arts code exact (difference 0).
 
+- **2026-12-19, look-ahead tokenisation (wrapper only, result identical).** After the batched masking the GPU was still only 56–59% busy: SynGR tokenises every batch
+  in the main process. `syngr_wrap/prefetch.py` runs only the (deterministic) collator in 5 helper processes; dataset access, shuffling and all random draws
+  stay in order in the main process (`SYNGR_PREFETCH=0` = off). Checks on the GPU with fp16 (Games): 24 updates with SynGR's loop / batched masking /
+  batched + look-ahead give equal losses and weights (difference 0); the resume test is exact and its 8-epoch loss curve equals the one of the original
+  loop. Both running jobs switched in place at their checkpoints (epoch 1 Games paper, epoch 4 Arts code). Now 95% / 99% GPU use; **0.36 s / step = ~9 min per
+  epoch (Games paper), 2.7 s / step = ~3.5 min per epoch (Arts code)**: at most ~29 h / ~12 h for 200 epochs, i.e. ONE part each. This replaces the 30–390 h estimate above.
+
 ### 26.3 T3 FP32 / FP16 latency (main latency result: H200, done 2026-12-19, all three datasets; SynGR pending)
 
 NVIDIA H200, jobs 26994964 (Arts) / 26994966 (Instruments) / 26994968 (Games) (the H200 jobs started before the A100 ones), 3 passes, end-to-end ms/user; batch 1 on 2,000 users, batch 64 on 6,400.

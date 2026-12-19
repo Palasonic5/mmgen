@@ -5,13 +5,15 @@
 # overlapping step (resumes from the last complete checkpoint, clean stop before the job's end time), then ends the job: its afterany driver goes on.
 set -euo pipefail
 : "${JOB:?}" "${R:?}"
-REPO=/scratch/yw8866/mmgen; W0=/scratch/yw8866/tmp/inplace/$JOB; mkdir -p $W0
+REPO=/scratch/yw8866/mmgen; W0=/scratch/yw8866/tmp/inplace/${JOB}_$(date +%m%d%H%M%S)
+OLD=$(ls -d /scratch/yw8866/tmp/inplace/$JOB /scratch/yw8866/tmp/inplace/${JOB}_* 2>/dev/null | tr '\n' ' ' || true); mkdir -p $W0
 cp -r $REPO/third_party/SynGR $W0/SynGR; cp $REPO/third_party/SynGR.COMMIT $W0/SynGR/SYNGR_COMMIT; cp -r $REPO/third_party/syngr_wrap $W0/syngr_wrap
 cp $REPO/sbatch/syngr/syngr_run.sh $W0/
 IFS=: read D S ST TV <<< "$R"
 END=$(date -d "$(squeue -j $JOB -h -o %e)" +%s)
 cat > $W0/step.sh <<J
 #!/bin/bash
+for o in $OLD; do pkill -KILL -f "\$o/step.sh" || true; pkill -KILL -f "\$o/syngr_wrap/syngr_train.py" || true; done   # earlier in-place step: shell first, so it cannot scancel the job
 pkill -STOP -f "slurm_$JOB/syngr_wrap/syngr_train.py" || true
 sleep 3; echo "frozen: \$(pgrep -fc "slurm_$JOB/syngr_wrap/syngr_train.py") processes on \$(hostname)"
 source \$HOME/.config/mmgen/secrets.sh 2>/dev/null || true

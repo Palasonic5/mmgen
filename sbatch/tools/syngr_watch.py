@@ -148,8 +148,8 @@ def scan(old):
             if t:
                 e = [json.loads(x) for x in text(f"{R}/syngr/{t[0]}/{t[1]}/seed{t[2]}/syngr_evals.jsonl").splitlines() if x.endswith("}")]
                 e = [x for x in e if str(x.get("job")) == j]
-                if len(e) >= 2:
-                    h = (e[1]["wall_s"] - e[0]["wall_s"]) / 3600
+                if len(e) >= 2 and e[-1]["epoch"] >= 8:            # latest epoch (a run can be switched in place, which restarts wall_s)
+                    h = min(x["train_s"] for x in e[-3:]) / 3600
                     ev.append((f"{j}:SPEED", f"SPEED {lab}: {h:.2f} h per epoch -> {47 / max(h, 1e-3):.0f} epochs per 47 h part; 100 / 150 / 200 epochs = "
                                              f"{100 * h / 24:.1f} / {150 * h / 24:.1f} / {200 * h / 24:.1f} days of GPU"))
                 rt = f"{R}/syngr/gate/{t[1]}/{t[0]}/resume_test/result.json"

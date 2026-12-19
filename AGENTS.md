@@ -358,7 +358,8 @@ mmgen/
 │                          <run>/snaps/ep<EEE>/seed<S>/), --smoke_steps gate (smoke.json); transformers 4.47 (default) or 4.45.0;
 │                          exact resume (wrap_state.pt in every checkpoint, exit code 75 = clean stop before the job limit); resume_test.py = its test;
 │                          SYNGR_SPLIT=n = micro-batch in n chunks, same summed gradient (code setting: 4; 2,048 per pass needs > 80 GB), split_test.py = its test;
-│                          fast_mask.py = SynGR's masking loop batched, identical result (SYNGR_FAST_MASK=0 = original), fast_mask_test.py = its test
+│                          fast_mask.py = SynGR's masking loop batched, identical result (SYNGR_FAST_MASK=0 = original), fast_mask_test.py = its test;
+│                          prefetch.py = tokenisation in helper processes, same batches (SYNGR_PREFETCH=0 = off)
 ├── legacy/grid/           READ-ONLY reference: old GRID fork (Tmall MD-RQ-VAE + MFD). Never import.
 │   ├── src/               md_rqvae.py, mfd_generation_model.py, tiger_generation_model.py, eval, data
 │   ├── configs/experiment/   Hydra configs of the key runs
@@ -886,3 +887,4 @@ commit. Internal codes appear there only in its §10 mapping table.**
 | (this) | §26.3 T3 latency Games: H200 comparison MD-MFD vs MQL4GRec complete |
 | (this) | T3: standalone A100 jobs cancelled (user: H200 table = main); SynGR latency = one job with MD-MFD + MQL4GRec (r23_job REPEATS=auto, OUT26=r26_syngr), code drivers replaced (27207977–79) |
 | (this) | SynGR batched masking (fast_mask.py, bitwise-identical training; GPU was 17–27% busy), sbatch/syngr/syngr_inplace.sh (switch a running job to new wrapper code without giving up its GPU), syngr_pack REPLACES=<job> (take over an older job) |
+| (this) | SynGR look-ahead tokenisation (prefetch.py, identical results): GPU 95–99% busy, ~9 min per Games epoch; watcher SPEED from train_s |

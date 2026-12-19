@@ -37,13 +37,15 @@ if not a.masks_only:
     import torch
     from safetensors.torch import load_file
     outs = {}
-    for f in (0, 1):
-        o, r = run(f, a.steps, {})
+    for f, pre in ((0, "0"), (1, "0"), (1, "5")):
+        o, r = run(f, a.steps, {"SYNGR_PREFETCH": pre})
         s = json.load(open(f"{o}/smoke.json"))
+        f = (f, pre)
         outs[f] = (load_file(f"{o}/smoke_snap/seed42/model.safetensors"), s["losses"], s["sec_per_step"])
-    res["max_weight_diff"] = max(float((outs[0][0][k].float() - outs[1][0][k].float()).abs().max()) for k in outs[0][0])
-    res["losses_equal"] = outs[0][1] == outs[1][1]
-    res["losses"] = outs[1][1]
-    res["sec_per_step_orig_fast"] = [outs[0][2], outs[1][2]]
-    res["ok"] = res["examples"] > 0 and res["examples_differ"] == 0 and res["max_weight_diff"] == 0 and res["losses_equal"]
+    ref = outs[(0, "0")]
+    for f, x in outs.items():
+        res["/".join(map(str, f))] = {"max_weight_diff": max(float((ref[0][k].float() - x[0][k].float()).abs().max()) for k in x[0]),
+                                      "losses_equal": ref[1] == x[1], "sec_per_step": x[2]}
+    res["losses"] = ref[1]
+    res["ok"] = res["examples"] > 0 and res["examples_differ"] == 0 and all(v["max_weight_diff"] == 0 and v["losses_equal"] for v in res.values() if isinstance(v, dict))
 print("[fast_mask_test]", "OK" if res.get("ok") else "CHECK", json.dumps(res), flush=True)

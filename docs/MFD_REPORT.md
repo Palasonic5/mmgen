@@ -4748,6 +4748,14 @@ evaluation + T3 first (Slurm refuses `scontrol top`, so the queue order itself c
   H200 or A100, whichever starts first -> `timing/r26_syngr/`; its speedup vs MD-MFD is read from that job only. To end within 2 h the passes are 2 on
   an H200 and 1 on an A100 (REPEATS=auto) instead of 3; the subsets are not reduced. Code-setting drivers replaced: 27207977 (Games) / 78 (Arts) / 79 (Instruments).
 
+- **2026-12-19, batched masking (wrapper only, result identical).** Alone on an H100 the first two runs kept the GPU only 17–27% busy (Games paper 1.24 s / step,
+  Arts code 8.7 s / step): SynGR's `_get_dominant_mask` loops over examples and items with one GPU call per score. The cluster cancels < ~60%
+  jobs after 2 h, so `syngr_wrap/fast_mask.py` computes the same masks for the whole batch (same encoder pass and dropout draws, same
+  definition incl. pad-as-mask; `SYNGR_FAST_MASK=0` = the original loop). `fast_mask_test.py` on the GPU with fp16: paper-style batches (Games, 12 updates)
+  0 of 12,288 examples masked differently, code setting (Arts, 2,048 in 4 chunks, 3 updates) 0 of 24,576; losses and final weights exactly equal in both.
+  Running jobs switched in place (`sbatch/syngr/syngr_inplace.sh`): Arts code 27067756 resumed from epoch 1, Games paper 27067755 restarted within
+  epoch 1; the queued runs take it at start. FP16 resume tests on the GPU (inside the gates): Games paper and Arts code exact (difference 0).
+
 ### 26.3 T3 FP32 / FP16 latency (main latency result: H200, done 2026-12-19, all three datasets; SynGR pending)
 
 NVIDIA H200, jobs 26994964 (Arts) / 26994966 (Instruments) / 26994968 (Games) (the H200 jobs started before the A100 ones), 3 passes, end-to-end ms/user; batch 1 on 2,000 users, batch 64 on 6,400.

@@ -49,6 +49,24 @@ sys.path.insert(0, os.getcwd())
 import finetune_mask  # noqa: E402  (SynGR, unchanged)
 from utils import parse_dataset_args, parse_global_args, parse_train_args  # noqa: E402  (SynGR)
 
+from models.model import SynergisticT5  # noqa: E402  (SynGR)
+import fast_mask  # noqa: E402
+
+FAST = os.environ.get("SYNGR_FAST_MASK", "1")                            # 1 = batched masking (identical result), 0 = SynGR's loop, 2 = loop + compare
+_orig_mask = SynergisticT5._get_dominant_mask
+
+
+def _compare_mask(self, input_ids, attention_mask):
+    st = torch.cuda.get_rng_state() if torch.cuda.is_available() else torch.get_rng_state()
+    y = fast_mask.dominant_mask(self, input_ids, attention_mask)
+    (torch.cuda.set_rng_state if torch.cuda.is_available() else torch.set_rng_state)(st)
+    x = _orig_mask(self, input_ids, attention_mask)
+    print("[maskcmp]", json.dumps({"n": len(x), "diff": int((x != y).any(1).sum()), "masked": int((x != input_ids).sum())}), flush=True)
+    return x
+
+
+if FAST != "0":
+    SynergisticT5._get_dominant_mask = _compare_mask if FAST == "2" else fast_mask.dominant_mask
 _Trainer = transformers.Trainer
 
 
@@ -217,7 +235,7 @@ class WrappedTrainer(_Trainer):
             "transformers": transformers.__version__, "torch": torch.__version__,
             "model_accepts_loss_kwargs": getattr(self, "model_accepts_loss_kwargs", "n/a (<4.46)"),
             "per_device_batch": a.per_device_train_batch_size, "grad_accum": a.gradient_accumulation_steps,
-            "split": SPLIT, "world_size": a.world_size, "effective_batch": a.per_device_train_batch_size * a.gradient_accumulation_steps * a.world_size,
+            "split": SPLIT, "fast_mask": FAST, "world_size": a.world_size, "effective_batch": a.per_device_train_batch_size * a.gradient_accumulation_steps * a.world_size,
             "lr": a.learning_rate, "epochs": a.num_train_epochs, "warmup_ratio": a.warmup_ratio, "weight_decay": a.weight_decay,
             "lr_scheduler": str(a.lr_scheduler_type), "fp16": a.fp16, "max_grad_norm": a.max_grad_norm, "seed": a.seed,
             "metric_for_best_model": a.metric_for_best_model, "load_best_model_at_end": a.load_best_model_at_end,

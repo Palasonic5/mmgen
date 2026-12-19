@@ -28,6 +28,13 @@ LOGD=$RUNS_DIR/logs/syngr_$SLURM_JOB_ID; mkdir -p $LOGD
 echo "job $SLURM_JOB_ID on $(hostname) RUNS=$RUNS SMOKE=${SMOKE:-0} commit $(cd $REPO && git rev-parse --short HEAD) syngr $(cat $SG/SYNGR_COMMIT)"
 nvidia-smi --query-gpu=name,utilization.gpu,memory.used --format=csv,noheader,nounits -l 10 > $LOGD/gpu_util.csv &
 START=$(date +%s); PIDS=()
+# REPLACES=<job id> (2026-12-19): this job takes over the run of an older job of the same run dir: stop it, then resume from its last complete checkpoint
+if [ -n "${REPLACES:-}" ]; then
+  scancel "$REPLACES" || true
+  for _ in $(seq 1 60); do [ -z "$(squeue -j "$REPLACES" -h -o %i 2>/dev/null)" ] && break; sleep 5; done
+  [ -z "$(squeue -j "$REPLACES" -h -o %i 2>/dev/null)" ] || { echo "job $REPLACES still alive"; exit 1; }
+  echo "replaced job $REPLACES"
+fi
 # GATE_FIRST=1 (2026-12-18): the 5-step gate (smoke.json checks) runs in the same job right before training (one run per GPU: SynGR's
 # per-example masking loop is many tiny kernels, and runs sharing a GPU time-slice them; the code setting needs > 54 GB alone).
 if [ "${GATE_FIRST:-0}" = 1 ] && [ "${SMOKE:-0}" = 0 ]; then

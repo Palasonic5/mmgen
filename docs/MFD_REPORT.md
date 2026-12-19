@@ -4733,7 +4733,7 @@ evaluation + T3 first (Slurm refuses `scontrol top`, so the queue order itself c
   26994964 / 66 / 68 stay queued as the later rerun. Games K = 50 ladder: not resubmitted (user).
 - **Resume tests (CPU, 2026-12-19): exact.** 27182753 (extra step per epoch; stops after epochs 1 and 3 of 8) and 27183459 (Games data, left-over
   gradients; stops after 1 and 2 of 3): evaluation losses, best step, final weights and snapshots identical to the uninterrupted run
-  (max difference 0). The early-stopping counter was 0 at every stop there; 27188022 (high lr) stops with a non-zero counter but its uninterrupted run never stops early, so it cannot decide; the decisive test is 27199482 (lr 0: the loss cannot improve, so patience 2 must stop after epoch 3 with or without a restart after epoch 2). The fp16 scaler is tested on the GPU in each gate.
+  (max difference 0). The early-stopping counter was 0 at every stop there; 27188022 (high lr) stops with a non-zero counter but its uninterrupted run never stops early, so it cannot decide; the decisive test is 27199482 (lr 0: the loss cannot improve, so patience 2 must stop after epoch 3 with or without a restart after epoch 2). Both passed with difference 0: 27188022 (6 restarts) and 27199482 (resumed with counter 1, early-stopped after epoch 3 like the uninterrupted run), so the counter is restored. The fp16 scaler is tested on the GPU in each gate.
 
 - **2026-12-19, first code-setting start (Games 27067754, H100 80 GB, alone on the GPU): OOM in the gate.** The shipped 2,048 examples per pass
   do not fit in 80 GB (three concatenated views). Fix in the wrapper only: `SYNGR_SPLIT=4` runs each 2,048 micro-batch as 4 chunks and sums the

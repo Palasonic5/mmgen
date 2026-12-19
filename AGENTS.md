@@ -881,3 +881,4 @@ commit. Internal codes appear there only in its §10 mapping table.**
 | (this) | §26.3 T3 latency interim (Arts, H200: FP16 equality, speedups), sbatch/tools/r26_fp_equal.py; decisive early-stopping resume test 27199482 (lr 0) |
 | (this) | §26.3 T3 latency Instruments (H200) |
 | (this) | SynGR code setting: OOM on 80 GB fixed in the wrapper (SYNGR_SPLIT=4, gradient-equal), split_test.py; Games code resubmitted (27205744, driver 27205745) |
+| (this) | SynGR early-stopping resume test 27199482 passed (§26.2): all resume state covered except the fp16 scaler (GPU gate) |

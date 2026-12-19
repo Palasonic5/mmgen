@@ -4743,9 +4743,9 @@ evaluation + T3 first (Slurm refuses `scontrol top`, so the queue order itself c
   93, 2 and 4 chunks): loss difference <= 2.4e-7, relative gradient difference <= 1.8e-6. Paper setting: no split. Resubmitted: Games code
   27205744, driver 27205745; the queued Arts / Instruments code runs take the fix at job start.
 
-### 26.3 T3 FP32 / FP16 latency (interim: Arts, Instruments done 2026-12-19; Games running)
+### 26.3 T3 FP32 / FP16 latency (H200 done 2026-12-19, all three datasets; A100 and SynGR pending)
 
-NVIDIA H200, jobs 26994964 (Arts) / 26994966 (Instruments) (the H200 jobs started before the A100 ones), 3 passes, end-to-end ms/user; batch 1 on 2,000 users, batch 64 on 6,400.
+NVIDIA H200, jobs 26994964 (Arts) / 26994966 (Instruments) / 26994968 (Games) (the H200 jobs started before the A100 ones), 3 passes, end-to-end ms/user; batch 1 on 2,000 users, batch 64 on 6,400.
 Files `timing/r26/<D>/time_mdmfd_cfast_{fp32,fp16}.json`; equality `timing/r26/fp_equal.json` (`sbatch/tools/r26_fp_equal.py`).
 
 | Arts | batch | FP32 | FP16 | FP32 / FP16 | top-10 overlap | HR@10 FP32 / FP16 (timed users) |
@@ -4766,3 +4766,13 @@ batch 1 for both methods; the FP32 anchor is unchanged between the two runs (MD-
 | MQL4GRec (GPU-constrained) | 64 | 52.70 | 53.06 | 0.99x | 0.9935 | 0.1352 / 0.1355 (1 lost, 3 gained) |
 
 MD-MFD vs MQL4GRec (GPU-constrained), Instruments: batch 1 8.3x (FP32) / 8.5x (FP16); batch 64 26.2x / 34.4x. Same pattern as Arts.
+
+| Games | batch | FP32 | FP16 | FP32 / FP16 | top-10 overlap | HR@10 FP32 / FP16 (timed users) |
+|---|---|---|---|---|---|---|
+| MD-MFD (K = 50) | 1 | 14.11 | 15.91 | 0.89x | 0.9965 | 0.1125 / 0.1120 (2 lost, 1 gained) |
+| MD-MFD (K = 50) | 64 | 2.49 | 2.00 | 1.25x | 0.9968 | 0.1031 / 0.1027 (3 lost, 0 gained) |
+| MQL4GRec (GPU-constrained) | 1 | 115.49 | 131.92 | 0.88x | 0.9920 | 0.1030 / 0.1020 (2 lost, 0 gained) |
+| MQL4GRec (GPU-constrained) | 64 | 52.76 | 53.16 | 0.99x | 0.9921 | 0.0972 / 0.0977 (1 lost, 4 gained) |
+
+MD-MFD vs MQL4GRec (GPU-constrained), Games: batch 1 8.2x (FP32) / 8.3x (FP16); batch 64 21.2x / 26.6x.
+Across the three datasets FP16 moves HR@10 by at most 0.001 and needs no BF16 fallback; it helps only MD-MFD at batch 64.

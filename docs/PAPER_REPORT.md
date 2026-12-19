@@ -48,7 +48,7 @@ difference [95% CI] (§1.3), over the same seeds as the row.
 | Early fusion (cross-attention) | tokenizer-level | s42 | 0.0878 / 0.0575 | 0.1118 / 0.0867 | 0.0812 / 0.0432 | — | done; below TIGER (text) on pooled validation, so no seeds 43/44 | MFD §25.10.2 |
 | MQL4GRec IDs, sequence-only training (text / image) | tokenizer-level | s42 | 0.0880 / 0.0603, 0.0921 / 0.0625 | 0.1036 / 0.0832, 0.1081 / 0.0853 | not run | — | done (Arts, Instruments) | BASELINE §11 |
 | MD-MFD inference latency vs MQL4GRec (GPU-constrained) | efficiency | — | 7.3× (batch 1), 20.9× (batch 64) | 8.3×, 26.1× | 8.5×, 21.4× | — | done | MFD §23.4, §24.7.5 |
-| latency FP32 + FP16, MD-MFD / MQL4GRec (GPU-constrained) / SynGR | efficiency | — | — | — | — | — | partial (round 26 T3): Arts on the H200 done (MD-MFD 8.5× / 21.8× faster at batch 1 / 64 in FP32, 8.3× / 28.3× in FP16), Instruments on the H200 done (8.3× / 26.2×; 8.5× / 34.4×); H200 Games 26994968 and A100 27182564–66 pending; SynGR on the A100 after its training | MFD §26.3 |
+| latency FP32 + FP16, MD-MFD / MQL4GRec (GPU-constrained) / SynGR | efficiency | — | — | — | — | — | partial (round 26 T3): Arts on the H200 done (MD-MFD 8.5× / 21.8× faster at batch 1 / 64 in FP32, 8.3× / 28.3× in FP16), Instruments on the H200 done (8.3× / 26.2×; 8.5× / 34.4×), Games on the H200 done (8.2× / 21.2×; 8.3× / 26.6×); A100 27182564–66 pending; SynGR on the A100 after its training | MFD §26.3 |
 | granularity analysis of the first code | analysis | s42 | §8.1 | §8.1 | — | — | done on an earlier variant (see §8.1) | MFD §22.4 |
 | repeat- vs new-interest analysis | analysis | s42 | §8.2 | §8.2 | §8.2 | — | done on MD-MFD | MFD §25.2 data (`geo/r25_report.json`) |
 

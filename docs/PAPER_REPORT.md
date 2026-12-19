@@ -37,7 +37,7 @@ difference [95% CI] (§1.3), over the same seeds as the row.
 | MD-MFD w/o item-level encoder (final recipe) | ablation (component) | s42 | 0.1278 / 0.0898 | 0.1138 / 0.0864 | — | — | Arts / Instruments done; Games not finished (26710515 timed out); paused | MFD §25.7 |
 | MD-MFD w/o multi-view history (final recipe) | ablation (component) | s42 | 0.1285 / 0.0948 | 0.1323 / 0.1033 | — | — | Arts / Instruments done; Games not finished (26710515 timed out); paused | MFD §25.7 |
 | MD-RQ-VAE + sequential decoding (final recipe, lr 2e-3) | ablation (component) | s42 | 0.0746 / 0.0415 | 0.1089 / 0.0835 | 0.0474 / 0.0243 | — | done | MFD §25.7 |
-| the three component ablations + sequential decoding at lr 5e-4 (+ EMA + HR checkpoint) | ablation (component) | s42 | — | — | — | — | partly done, paused (Instruments 26710518 done; Arts 26710517 and Games 26710520 cancelled; sequential stage 27009271 pending); Instruments landed and shows much smaller gaps at lr 5e-4 for two components (MFD §25.7 update); no new ablation runs until SynGR settles | MFD §25.7 |
+| the three component ablations + sequential decoding at lr 5e-4 (+ EMA + HR checkpoint) | ablation (component) | s42 | — | — | — | — | partly done, paused (Instruments 26710518 done; Arts 26710517 and Games 26710520 cancelled; sequential decoding done on all 3 datasets: test HR@10 0.1089 / 0.1225 / 0.0926); Instruments landed and shows much smaller gaps at lr 5e-4 for two components (MFD §25.7 update); no new ablation runs until SynGR settles | MFD §25.7 |
 | lr specificity: MD-MFD w/o training recipe, lr 5e-4 → 2e-3 | ablation (lr) | s42 | 0.1227 → 0.1307 | 0.1291 → 0.1327 | 0.1009 → 0.1019 | gain pooled +0.0034 [+0.0018, +0.0050] | done | MFD §24.6.1 |
 | lr specificity: w/o codebook-initialized embeddings, 5e-4 → 2e-3 | ablation (lr) | s42 | 0.1159 → 0.1176 | 0.1284 → 0.1131 | 0.0977 → 0.0703 | gain −0.0169 [−0.0186, −0.0153] | done | MFD §24.6.1 |
 | lr specificity: w/o item-level encoder, 5e-4 → 2e-3 | ablation (lr) | s42 | 0.1177 → 0.0995 | 0.1268 → 0.1085 | 0.0938 → 0.0983 | gain −0.0065 [−0.0082, −0.0049] | done | MFD §24.6.1 |
@@ -431,7 +431,8 @@ Each row removes one component of MD-MFD and keeps the rest of the recipe. Test 
 | w/o codebook-initialized embeddings | 0.1188 / 0.0833 | 0.1141 / 0.0887 | paused | −0.0155 / −0.0214 |
 | w/o item-level encoder | 0.1278 / 0.0898 | 0.1138 / 0.0864 | paused | −0.0065 / −0.0217 |
 | w/o multi-view history | 0.1285 / 0.0948 | 0.1323 / 0.1033 | paused | −0.0058 / −0.0032 |
-| MD-RQ-VAE + sequential decoding | 0.0746 / 0.0415 | 0.1089 / 0.0835 | 0.0474 / 0.0243 | −0.0597 / −0.0266 |
+| MD-RQ-VAE + sequential decoding, lr 2e-3 | 0.0746 / 0.0415 | 0.1089 / 0.0835 | 0.0474 / 0.0243 | −0.0597 / −0.0266 |
+| MD-RQ-VAE + sequential decoding, lr 5e-4 (chosen on validation) | 0.1089 / 0.0764 | 0.1225 / 0.0953 | 0.0926 / 0.0481 | −0.0254 / −0.0130 (Games −0.0153) |
 
 - **Validation agrees in sign everywhere** (MD-MFD vs ablations, Arts / Instruments valid HR@10):
   - MD-MFD 0.1511 / 0.1658;
@@ -440,9 +441,9 @@ Each row removes one component of MD-MFD and keeps the rest of the recipe. Test 
   - w/o multi-view 0.1453 / 0.1636.
 - **Sequential decoding at lr 2e-3:** best validation HR@10 is far below MD-MFD (Arts 0.0935, Games 0.0526 vs 0.151 / 0.121). This is
   consistent with §5.3: the chain does not tolerate lr 2e-3. The fair
-  comparison is its lr 5e-4 row (validation 0.1313 / 0.1500 / 0.1063; test queued, 27152606–08).
+  comparison is its lr 5e-4 row (validation 0.1313 / 0.1500 / 0.1063); MD-MFD still leads it on every dataset (point estimates, CIs pending).
 - **Second row at lr 5e-4** (each ablated model's own stable lr, + EMA + HR checkpoint): paused (Instruments done, MFD §25.7 update; Arts / Games cancelled;
-  sequential decoding test queued).
+  sequential decoding done on all three datasets).
 - Paired CIs and gradient-norm statistics follow when the rows complete.
 
 src: MFD §25.7 (interim 2026-12-17); seed 42.
@@ -559,7 +560,8 @@ src: MFD §25.10, §25.10.1 (`e_attn/diagnostics.json`); MDRQVAE_REPORT §4; BAS
   not the architecture or inference.
 - **Check on the lr 2e-3 checkpoint** (Arts, same job and GPU): 13.73 vs 13.71 ms/user at batch 1 and 2.482 vs 2.473 at batch 64,
   after an equality check of the inference outputs.
-- **MD-MFD itself** (EMA weights of the same architecture) has the same cost; it was not timed separately.
+- **MD-MFD itself** timed on Arts in one job with both earlier checkpoints: 14.42 vs 14.42 / 14.45 ms/user at batch 1 and 2.461 vs 2.469 / 2.475
+  at batch 64, so the cost is the same (MFD §25.7).
 - **Other methods at batch 64** (ms/user, Arts): MACRec 64.6, TIGER (text) 29.5, MD-RQ-VAE + sequential decoding 35.5.
 
 src: MFD §23.4, §23.5, §24.7.5.

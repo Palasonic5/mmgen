@@ -4402,8 +4402,12 @@ Test HR@10 F − ablation: codebook init +0.0155 (Arts) / +0.0214 (Instruments),
 
 **Chain decoder under F's recipe (seed 42, 2026-12-19), test HR@10 / NDCG@10:** lr 2e-3 (HR rule, final): Arts 0.0746 / 0.0415, Instruments
 0.1089 / 0.0835, Games 0.0474 / 0.0243. lr 5e-4: the HR rule has chosen epochs 48 / 56 / 52 (validation HR@10 0.1313 / 0.1500 / 0.1063, vs
-0.0935 / 0.1370 / 0.0526 at 2e-3); its test evaluations are queued (27152606–08 → 27152609). The EMA-loss checkpoints at lr 5e-4, already
-tested, give 0.1089 / 0.0762, 0.1224 / 0.0954, 0.0924 / 0.0485: the fair chain row is lr 5e-4.
+0.0935 / 0.1370 / 0.0526 at 2e-3); test (27152606–08, done 2026-12-19): **Arts 0.1089 / 0.0764, Instruments 0.1225 / 0.0953, Games
+0.0926 / 0.0481**. Validation picks lr 5e-4 on every dataset, so this is the fair chain row; MD-MFD seed 42 leads it by +0.0254 / +0.0130 / +0.0153
+test HR@10 (point estimates, no paired CI yet). The EMA-loss checkpoints at lr 5e-4 give the same within 0.0002 HR@10.
+
+**MD-MFD timed directly (H200, Arts, job 26950356, §23 protocol, full test set at batch 64; equality check 26950355 passed):** batch 1 14.42 ms/user, batch 64
+2.461, vs 14.42 / 2.469 for the P1a (lr 5e-4) and 14.45 / 2.475 for the lr 2e-3 checkpoint in the same job: same cost, the §23 timings carry over.
 
 ### 25.8 Main table (test, 3 seeds, every metric) — final 2026-12-15
 

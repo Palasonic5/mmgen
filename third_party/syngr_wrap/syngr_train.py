@@ -35,6 +35,7 @@ for k, default in (("--snap_every", "2"), ("--smoke_steps", "0"), ("--stop_at_ep
 SNAP = int(WRAP["--snap_every"])
 SMOKE = int(WRAP["--smoke_steps"])
 STOP_AT = {int(x) for x in WRAP["--stop_at_epochs"].split("+") if x}      # resume test only: clean stop after these epochs
+SPLIT = int(os.environ.get("SYNGR_SPLIT", "1"))                          # chunks per micro-batch (memory only, same update; see training_step)
 RC_PARTIAL = 75                                                          # exit code of a clean stop before the job's time limit
 EXTRA_STATE = "wrap_state.pt"                                            # written LAST into a checkpoint = its completeness marker
 
@@ -165,6 +166,34 @@ transformers.trainer_callback.TrainerState.load_from_json = classmethod(_load_js
 
 
 class WrappedTrainer(_Trainer):
+    _w = None
+
+    def training_step(self, model, inputs, num_items_in_batch=None):
+        """SYNGR_SPLIT = n (2026-12-19): the shipped micro-batch of 2,048 needs > 80 GB; run it as n chunks, each loss weighted by its share of
+        the examples. SynGR's losses are per-example means (2-way contrast with the example's own variants, no in-batch negatives; all labels
+        have the same length) and padding is done for the whole micro-batch before, so the summed gradient is the same; batch size, accumulation
+        and update count are untouched. Only the dropout draws differ. Checked by split_test.py."""
+        n = inputs["input_ids"].shape[0]
+        if SPLIT <= 1 or n < SPLIT:
+            return super().training_step(model, inputs, num_items_in_batch)
+        size, total = -(-n // SPLIT), 0.0
+        lens = (inputs["labels"] != -100).sum(1)
+        assert bool((lens == lens[0]).all()), "labels of different lengths: chunk weights would not be exact"
+        try:
+            for i in range(0, n, size):
+                sub = {k: (v[i:i + size] if torch.is_tensor(v) and v.shape[:1] == (n,) else v) for k, v in inputs.items()}
+                self._w = sub["input_ids"].shape[0] / n
+                total = total + super().training_step(model, sub, num_items_in_batch)
+        finally:
+            self._w = None
+        return total
+
+    def compute_loss(self, model, inputs, *a, **k):
+        out = super().compute_loss(model, inputs, *a, **k)
+        if self._w is None:
+            return out
+        return (out[0] * self._w, *out[1:]) if isinstance(out, tuple) else out * self._w
+
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
         # transformers >= 4.46 passes num_items_in_batch into any forward with **kwargs (SynergisticT5 has one); SynGR forwards it to
@@ -188,7 +217,7 @@ class WrappedTrainer(_Trainer):
             "transformers": transformers.__version__, "torch": torch.__version__,
             "model_accepts_loss_kwargs": getattr(self, "model_accepts_loss_kwargs", "n/a (<4.46)"),
             "per_device_batch": a.per_device_train_batch_size, "grad_accum": a.gradient_accumulation_steps,
-            "world_size": a.world_size, "effective_batch": a.per_device_train_batch_size * a.gradient_accumulation_steps * a.world_size,
+            "split": SPLIT, "world_size": a.world_size, "effective_batch": a.per_device_train_batch_size * a.gradient_accumulation_steps * a.world_size,
             "lr": a.learning_rate, "epochs": a.num_train_epochs, "warmup_ratio": a.warmup_ratio, "weight_decay": a.weight_decay,
             "lr_scheduler": str(a.lr_scheduler_type), "fp16": a.fp16, "max_grad_norm": a.max_grad_norm, "seed": a.seed,
             "metric_for_best_model": a.metric_for_best_model, "load_best_model_at_end": a.load_best_model_at_end,

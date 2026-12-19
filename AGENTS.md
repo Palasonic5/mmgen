@@ -356,7 +356,8 @@ mmgen/
 ├── third_party/SynGR/     SynGR (ICML 2026) official code @60c76cb (SynGR.COMMIT), VENDORED UNCHANGED, never edit; run from a job-time copy
 ├── third_party/syngr_wrap/syngr_train.py   wrapper: SynGR's finetune_mask.train unchanged + snapshot / eval-loss callback (every 2 epochs ->
 │                          <run>/snaps/ep<EEE>/seed<S>/), --smoke_steps gate (smoke.json); transformers 4.47 (default) or 4.45.0;
-│                          exact resume (wrap_state.pt in every checkpoint, exit code 75 = clean stop before the job limit); resume_test.py = its test
+│                          exact resume (wrap_state.pt in every checkpoint, exit code 75 = clean stop before the job limit); resume_test.py = its test;
+│                          SYNGR_SPLIT=n = micro-batch in n chunks, same summed gradient (code setting: 4; 2,048 per pass needs > 80 GB), split_test.py = its test
 ├── legacy/grid/           READ-ONLY reference: old GRID fork (Tmall MD-RQ-VAE + MFD). Never import.
 │   ├── src/               md_rqvae.py, mfd_generation_model.py, tiger_generation_model.py, eval, data
 │   ├── configs/experiment/   Hydra configs of the key runs
@@ -879,3 +880,4 @@ commit. Internal codes appear there only in its §10 mapping table.**
 | (this) | SynGR resume tests on CPU exact (§26.2); early-stopping-counter test 27188022 running |
 | (this) | §26.3 T3 latency interim (Arts, H200: FP16 equality, speedups), sbatch/tools/r26_fp_equal.py; decisive early-stopping resume test 27199482 (lr 0) |
 | (this) | §26.3 T3 latency Instruments (H200) |
+| (this) | SynGR code setting: OOM on 80 GB fixed in the wrapper (SYNGR_SPLIT=4, gradient-equal), split_test.py; Games code resubmitted (27205744, driver 27205745) |

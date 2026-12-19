@@ -4735,6 +4735,14 @@ evaluation + T3 first (Slurm refuses `scontrol top`, so the queue order itself c
   gradients; stops after 1 and 2 of 3): evaluation losses, best step, final weights and snapshots identical to the uninterrupted run
   (max difference 0). The early-stopping counter was 0 at every stop there; 27188022 (high lr) stops with a non-zero counter but its uninterrupted run never stops early, so it cannot decide; the decisive test is 27199482 (lr 0: the loss cannot improve, so patience 2 must stop after epoch 3 with or without a restart after epoch 2). The fp16 scaler is tested on the GPU in each gate.
 
+- **2026-12-19, first code-setting start (Games 27067754, H100 80 GB, alone on the GPU): OOM in the gate.** The shipped 2,048 examples per pass
+  do not fit in 80 GB (three concatenated views). Fix in the wrapper only: `SYNGR_SPLIT=4` runs each 2,048 micro-batch as 4 chunks and sums the
+  gradients, each weighted by its share of examples. Exact, because SynGR's losses are per-example means (its contrast is 2-way against the
+  example's own variants, no in-batch negatives), labels all have one length (asserted) and padding is done before the split. Batch 8,192,
+  accumulation 4 and update count unchanged; only the dropout draws differ. `split_test.py` (CPU job 27205423, dropout off, Games + Arts, batch 96 and
+  93, 2 and 4 chunks): loss difference <= 2.4e-7, relative gradient difference <= 1.8e-6. Paper setting: no split. Resubmitted: Games code
+  27205744, driver 27205745; the queued Arts / Instruments code runs take the fix at job start.
+
 ### 26.3 T3 FP32 / FP16 latency (interim: Arts, Instruments done 2026-12-19; Games running)
 
 NVIDIA H200, jobs 26994964 (Arts) / 26994966 (Instruments) (the H200 jobs started before the A100 ones), 3 passes, end-to-end ms/user; batch 1 on 2,000 users, batch 64 on 6,400.

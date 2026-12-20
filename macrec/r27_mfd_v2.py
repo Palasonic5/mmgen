@@ -132,8 +132,9 @@ class LSSItemMFDT5(ItemMFDT5):
         et = torch.zeros(B, nmax, d, device=emb.device, dtype=emb.dtype).scatter_add(1, idx, emb * m_t)
         ev = torch.zeros(B, nmax, d, device=emb.device, dtype=emb.dtype).scatter_add(1, idx, emb * m_v)
 
-        has_t = torch.zeros(B, nmax, 1, device=emb.device, dtype=emb.dtype).scatter_add(1, idx, m_t).clamp(max=1.0)
-        has_v = torch.zeros(B, nmax, 1, device=emb.device, dtype=emb.dtype).scatter_add(1, idx, m_v).clamp(max=1.0)
+        idx1 = item.clamp(min=0)[..., None]
+        has_t = torch.zeros(B, nmax, 1, device=emb.device, dtype=emb.dtype).scatter_add(1, idx1, m_t).clamp(max=1.0)
+        has_v = torch.zeros(B, nmax, 1, device=emb.device, dtype=emb.dtype).scatter_add(1, idx1, m_v).clamp(max=1.0)
 
         # Per-item stochastic modality dropout during training on full-view items (never drops shared s or both branches)
         if self.training and self.r27_mod_drop > 0.0:

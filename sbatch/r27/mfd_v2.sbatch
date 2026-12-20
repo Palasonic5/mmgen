@@ -28,8 +28,8 @@ SNAP=$TMPDIR/macrec; cp -r "$REPO/macrec" "$SNAP"
 SEED=${SEED:-42}
 VARS=${VARS:-"lss lss_mgate"}
 
-V1=$MMGEN_ROOT/mmgen_runs/md/sids/v1/$D/1+2+2
-TOKCK=$V1/tokenizer.pth
+V1=/scratch/yw8866/mmgen_runs/md/$D/tok/a05_122
+TOKCK=$V1/final.pth
 IDX=.index_md122_a05_ep500_reassign.json
 
 echo "job $SLURM_JOB_ID on $(hostname) D=$D VARS=\"$VARS\" SEED=$SEED commit $(cd $REPO && git rev-parse --short HEAD) $(date)"
@@ -57,7 +57,7 @@ idx_map = mfd_data.load_index(a)
 new_toks = sorted({t for v in idx_map.values() for t in v} | {\"<T>\", \"<I>\"})
 tok.add_tokens(new_toks)
 cfg = T5Config.from_pretrained(base_dir)
-cfg.update(dropout_rate=0.1, d_model=128, d_ff=1024, num_heads=6, d_kv=64, num_layers=4, num_decoder_layers=4)
+cfg.update(dict(dropout_rate=0.1, d_model=128, d_ff=1024, num_heads=6, d_kv=64, num_layers=4, num_decoder_layers=4))
 GeoCls = geo_embed.make_geo_class(r27_mfd_v2.LSSItemMFDT5)
 m = GeoCls(cfg).cuda()
 m.resize_token_embeddings(len(tok))

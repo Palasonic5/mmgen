@@ -4800,3 +4800,21 @@ MD-MFD vs MQL4GRec (GPU-constrained), Instruments: batch 1 8.3x (FP32) / 8.5x (F
 
 MD-MFD vs MQL4GRec (GPU-constrained), Games: batch 1 8.2x (FP32) / 8.3x (FP16); batch 64 21.2x / 26.6x.
 Across the three datasets FP16 moves HR@10 by at most 0.001 and needs no BF16 fallback; it helps only MD-MFD at batch 64.
+
+**SynGR, joint job on Arts (2026-12-20; job 27302661, NVIDIA A100-SXM4-80GB, 1 pass, same user subsets, code447 seed 42, own-rule checkpoint).** Compare
+only within this job, never with the H200 table. Files `timing/r26_syngr/Arts/time_mdmfd_cfast_syngr_{fp32,fp16}.json`, equality `timing/r26_syngr/fp_equal.json`.
+
+| Arts (A100) | batch | FP32 | FP16 | top-10 overlap | HR@10 FP32 / FP16 (timed users) | MD-MFD speedup FP32 / FP16 |
+|---|---|---|---|---|---|---|
+| MD-MFD (K = 50) | 1 | 19.57 | 21.59 | 0.9967 | 0.1250 / 0.1250 | |
+| MD-MFD (K = 50) | 64 | 5.14 | 3.47 | 0.9964 | 0.1386 / 0.1384 | |
+| MQL4GRec (GPU-constrained) | 1 | 144.45 | 165.06 | 0.9936 | 0.1185 / 0.1185 | 7.4x / 7.6x |
+| MQL4GRec (GPU-constrained) | 64 | 65.50 | 67.22 | 0.9936 | 0.1338 / 0.1336 | 12.7x / 19.4x |
+| SynGR (official Python trie) | 1 | 153.04 | 175.62 | 0.9926 | 0.0875 / 0.0880 | 7.8x / 8.1x |
+| SynGR (official Python trie) | 64 | 80.51 | 79.65 | 0.9925 | 0.0917 / 0.0920 | 15.7x / 23.0x |
+
+**Caveat: not like for like.** SynGR ran with the official Python trie constraint, MQL4GRec with our output-identical GPU-side one. MQL4GRec with the official
+constraint takes 78.8 ms at batch 64 in the same job (the anchor, 512 users, FP32), i.e. about SynGR's 80.5: the difference is the constraint code, not the
+method. The SynGR speedups above are therefore vs its OFFICIAL inference. The like-for-like number uses `SynGRfast` (same GPU-side trie): Arts rerun 27345630
+(MD-MFD + MQL4GRec + SynGRfast in one job, `time_mdmfd_cfast_syngrfast_*`), and the Instruments / Games joint jobs use it from the start (drivers 27345632 / 33
+replace 27207979 / 77). Check when it lands: SynGRfast top-10 lists == SynGR's on the same users.

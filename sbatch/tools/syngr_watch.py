@@ -21,8 +21,8 @@ R = "/scratch/yw8866/mmgen_runs"
 ST, LOG = f"{R}/logs/syngr_watch_state.json", f"{R}/logs/syngr_watch.log"
 NAMES = {"mmgen_syngr", "mmgen_syngr_eval", "mmgen_syngr_stage", "mmgen_syngr_next"}
 T3 = {"26994964": ("Arts", "mdmfd_cfast", "r26"), "26994966": ("Instruments", "mdmfd_cfast", "r26"), "26994968": ("Games", "mdmfd_cfast", "r26")}
-for _m in re.finditer(r"T3 latency joint (\w+) MD-MFD \+ MQL4GRec \+ SynGR \S+: (\d+)", open(f"{R}/logs/round26_jobs.txt").read()):   # submitted by the drivers
-    T3[_m[2]] = (_m[1], "mdmfd_cfast_syngr", "r26_syngr")
+for _m in re.finditer(r"T3 latency joint (\w+) MD-MFD \+ MQL4GRec \+ SynGR(fast)? \S+: (\d+)", open(f"{R}/logs/round26_jobs.txt").read()):   # submitted by the drivers
+    T3[_m[3]] = (_m[1], "mdmfd_cfast_syngr" + (_m[2] or ""), "r26_syngr")
 TRAIN = {"27067754": ("Games", "code447"), "27067755": ("Games", "paper447"), "27067756": ("Arts", "code447"),
          "27067757": ("Arts", "paper447"), "27067758": ("Instruments", "code447"), "27067763": ("Instruments", "paper447"),
          "27205744": ("Games", "code447")}        # 27205744 replaces 27067754 (gate OOM on 80 GB, 2026-12-19)

@@ -45,9 +45,9 @@ if trained(D):
     log(f"SynGR {R}: TRAINED after part {PART}")
     if RUN == "code447" and S == "42":
         j = sub("--partition=h200_tandon,a100_tandon", "--gres=gpu:1", f"{REPO}/sbatch/r23/r23_job.sbatch", D=D, STEP="time26", CODE=f"{RUNS}/timing/r23/code_4edb785",
-                METHODS="opt@r25_sel__ema999hr:50,Cfast,SynGR", TAG="mdmfd_cfast_syngr", DTYPES="fp32 fp16", OUT26="r26_syngr", B64="6400",
-                REPEATS="auto", SYNGR_RUN=RUN)       # one job, same user subsets as the main H200 table (user, 2026-12-19)
-        log(f"T3 latency joint {D} MD-MFD + MQL4GRec + SynGR (timing/r26_syngr): {j}")
+                METHODS="opt@r25_sel__ema999hr:50,Cfast,SynGRfast", TAG="mdmfd_cfast_syngrfast", DTYPES="fp32 fp16", OUT26="r26_syngr", B64="6400",
+                REPEATS="auto", SYNGR_RUN=RUN)       # one job, same user subsets as the main H200 table (user, 2026-12-19); SynGRfast = the GPU-side trie MQL4GRec is timed with (2026-12-20)
+        log(f"T3 latency joint {D} MD-MFD + MQL4GRec + SynGRfast (timing/r26_syngr): {j}")
     if all(trained(x) for x in ("Arts", "Instruments", "Games")):
         try:
             if not DRY:

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Round 27 (Audit P0-A): Fair Zero-Collision Reassignment (ZCR) control for TIGER-text, TIGER-image, and Early-Fusion (tiger_fraw).
 # Submit: sbatch --export=ALL,D=Instruments sbatch/r27/zcr_control.sbatch
-#SBATCH --account=torch_pr_69_tandon_advanced
-#SBATCH --partition=a100_tandon,h100_tandon,h200_tandon
+#SBATCH --account=torch_pr_69_tandon_priority
+#SBATCH --partition=a100_tandon,h100_tandon,l40s_public
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH -c 8

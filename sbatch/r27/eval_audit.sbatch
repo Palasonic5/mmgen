@@ -1,8 +1,8 @@
 #!/bin/bash
 # Round 27 (Audit P2 + AMU-MFD + Restrict Diagnostic): Modality-missing robustness, zero-training entropy branch calibration,
 # and level-restricted output projection diagnostic on frozen MD-MFD checkpoints (Arts, Instruments, Games, seed 42).
-#SBATCH --account=torch_pr_69_tandon_advanced
-#SBATCH --partition=a100_tandon,h100_tandon,h200_tandon
+#SBATCH --account=torch_pr_69_tandon_priority
+#SBATCH --partition=a100_tandon,h100_tandon,l40s_public
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH -c 6

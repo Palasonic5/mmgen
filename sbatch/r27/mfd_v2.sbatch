@@ -2,8 +2,8 @@
 # Round 27 (Core Method Iteration): MD-MFD-v2 (Level-Scoped 256-Way Softmax + Modality-Gated Item Encoder + Per-Item Modality Dropout).
 # Runs 5-step smoke gate first, then trains VAR=lss and VAR=lss_mgate on dataset D (seed 42), then evaluates on test + latency.
 # Submit: sbatch --export=ALL,D=Instruments sbatch/r27/mfd_v2.sbatch
-#SBATCH --account=torch_pr_69_tandon_advanced
-#SBATCH --partition=a100_tandon,h100_tandon,h200_tandon
+#SBATCH --account=torch_pr_69_tandon_priority
+#SBATCH --partition=a100_tandon,h100_tandon,l40s_public
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH -c 8
@@ -49,8 +49,8 @@ from r23_p1aopt import P1aOpt
 
 base_dir = \"$SNAP/config/ckpt\"
 tok = T5Tokenizer.from_pretrained(base_dir)
-a = argparse.Namespace(data_path=\"$MMGEN_ROOT/mmgen_runs/data\", dataset=\"$D\", index_file=\"$IDX\",
-                       image_index_file=\"$IDX\", max_his_len=20, tasks=\"seqrec_mv\", prompt_num=4)
+from r27_eval_audit import build_args
+a = build_args(\"$MMGEN_ROOT/mmgen_runs/data\", \"$D\", \"$IDX\")
 ds, _ = mfd_data.load_mfd_datasets(a)
 # Add new tokens as finetune_mfd does
 idx_map = mfd_data.load_index(a)

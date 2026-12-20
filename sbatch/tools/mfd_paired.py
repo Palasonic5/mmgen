@@ -6,6 +6,7 @@ get each user's target-f rank, and reports:
   - HR@10 by the target f's rank under each model's pass 1.
 Run inside the env (sbatch/mfd/paired_mfd.sbatch). Writes paired_{split}.json into the eval dir.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import argparse
 import json
 import math
@@ -16,7 +17,7 @@ import numpy as np
 import torch
 from transformers import T5ForConditionalGeneration, T5Tokenizer
 
-sys.path.insert(0, os.environ.get("MACREC", "/scratch/yw8866/mmgen/macrec"))
+sys.path.insert(0, os.environ.get("MACREC", _MMGEN_ROOT + "/mmgen/macrec"))
 from mfd_data import Catalog, MFDCollator, MFDDataset, item_token_table  # noqa: E402
 from mfd_model import MFDT5  # noqa: E402
 from utils import parse_dataset_args, parse_global_args, parse_test_args  # noqa: E402

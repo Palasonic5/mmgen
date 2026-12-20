@@ -3,10 +3,11 @@ whose image file is shared with any other item (identical bytes, SHA-256; this i
 banner image). Same estimator and permutation null as md_diagnostics.cmi_test (100 reps, seed 0).
 Observation only: the tokenizer is not changed based on this.
 Usage: python3 cmi_shared_image.py [--datasets Instruments Arts Games] [--variant ep500]
-       -> /scratch/yw8866/mmgen_runs/md/cmi_shared_image[_<variant>].json
+       -> $MMGEN_ROOT/mmgen_runs/md/cmi_shared_image[_<variant>].json
 --variant ep500 = the final-epoch sets (official from 2026-10-27; acceptance: excluded-items
 corrected CMI <= ~2% of H(t1|f)); no variant = the superseded best-collision sets.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import argparse
 import collections
 import hashlib
@@ -19,7 +20,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../macrec/cross_index"))
 from md_diagnostics import cmi_test  # noqa: E402
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 IMG = f"{RUNS}/raw/amazon18/Images"
 SETS = {"1+2+2": ("a05_122", "md122_a05_reassign", 2), "1+3+3": ("a06_133", "md133_a06_reassign", 3)}
 

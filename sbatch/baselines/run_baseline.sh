@@ -3,9 +3,11 @@
 # macrec|macrecpaper), SEED, STAGE (train|eval|all; default all), NW (dataloader workers; default 2). Fine-tune with MACRec's trainer, then evaluate valid+test with trie beam
 # search (20 beams), single lists and (C/D) the MQL4GRec/MACRec merge (ensemble.py).
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 source /ext3/env.sh && conda activate py310
-REPO=/scratch/yw8866/mmgen; M=${MACREC_DIR:-$REPO/macrec}   # MACREC_DIR: a frozen copy of macrec/ made at job start
-DATA=/scratch/yw8866/mmgen_runs/data/
+REPO=$MMGEN_ROOT/mmgen; M=${MACREC_DIR:-$REPO/macrec}   # MACREC_DIR: a frozen copy of macrec/ made at job start
+DATA=$MMGEN_ROOT/mmgen_runs/data/
 # DRYRUN=1: the exact training command through macrec/config_dryrun.py, which stops before trainer.train() and dumps
 # the resolved args, TrainingArguments and model config to $OUT/dryrun.json; $OUT is a scratch dir (the real run dir
 # is never touched). Used for the config diff against C (docs/PLUGIN_REPORT.md §2).
@@ -15,8 +17,8 @@ DRYRUN=${DRYRUN:-0}
 GEOARGS=${GEOARGS:-}; OUTROOT=${OUTROOT:-}
 if [ -n "$OUTROOT" ]; then
   OUT=$OUTROOT/seed$SEED; [ "$DRYRUN" = 1 ] && { OUT=$OUTROOT/dryrun; rm -rf $OUT; }; mkdir -p $OUT/eval/valid $OUT/eval/test
-elif [ "$DRYRUN" = 1 ]; then OUT=/scratch/yw8866/mmgen_runs/plugin/dryrun/$D/$B/seed$SEED; rm -rf $OUT; mkdir -p $OUT
-else OUT=/scratch/yw8866/mmgen_runs/baselines/$D/$B/seed$SEED; mkdir -p $OUT/eval/valid $OUT/eval/test; fi
+elif [ "$DRYRUN" = 1 ]; then OUT=$MMGEN_ROOT/mmgen_runs/plugin/dryrun/$D/$B/seed$SEED; rm -rf $OUT; mkdir -p $OUT
+else OUT=$MMGEN_ROOT/mmgen_runs/baselines/$D/$B/seed$SEED; mkdir -p $OUT/eval/valid $OUT/eval/test; fi
 PORT=$((20000 + RANDOM % 20000))
 STAGE=${STAGE:-all}; NW=${NW:-2}
 
@@ -71,7 +73,7 @@ cat > $CFG <<EOF
  "test_tasks":"$TESTS","model_class":"$MC","per_device_batch_size":$BS,"gradient_accumulation_steps":4,
  "effective_batch":$((BS*4)),"learning_rate":"$LR","weight_decay":0.01,"epochs":$EPOCHS,"patient":10,
  "lr_scheduler":"cosine","warmup_ratio":0.01,"max_his_len":20,"prompt_num":4,"num_beams":20,
- "dataloader_num_workers":$NW,"tokenizer_dir":"/scratch/yw8866/mmgen_runs/baselines/$D/tok","git_commit":"$(cd $REPO && git rev-parse HEAD)","job_id":"${SLURM_JOB_ID:-}"}
+ "dataloader_num_workers":$NW,"tokenizer_dir":"$MMGEN_ROOT/mmgen_runs/baselines/$D/tok","git_commit":"$(cd $REPO && git rev-parse HEAD)","job_id":"${SLURM_JOB_ID:-}"}
 EOF
 cd $M
 if [ "$STAGE" != eval ] && [ ! -f $OUT/train_stats.json ]; then

@@ -5,6 +5,7 @@ NDCG@10 for P1a, P1a+1c, A01, A01+1c, C033, C033+1c, C merged and D (MACRec pape
 (2,000 resamples, seed 0, 95% percentile, users aligned by dataset index) vs C merged of the SAME seed and vs P1a (plain and
 +1c) of the same seed. Usage: python r21_seeds.py <D> -> mmgen_runs/geo/r21_seeds_<D>.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import os
 import sys
@@ -16,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plugin_paired import ndcg, paired  # noqa: E402
 from round20_collect import c_lists_seed, rank_of  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 SEEDS = (42, 43, 44)
 RUNS = {"P1a": "mfd122_mv_geoP1a", "A01": "r21_A01", "C033": "r21_C033"}
 

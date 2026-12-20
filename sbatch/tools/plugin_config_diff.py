@@ -8,13 +8,14 @@ Step 2: every plug-in dry run vs C's dry run, over resolved args, TrainingArgume
   parameter count) and run-directory paths. Anything else is UNINTENDED -> exit code 1 (do not train).
 Writes mmgen_runs/plugin/config_diff.json.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import ast
 import json
 import sys
 
 import torch
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 DRY = f"{RUNS}/plugin/dryrun"
 PATHS = {"output_dir", "logging_dir", "run_name", "stats_file", "run_config_file"}     # run-directory paths
 INDEX = {"index_file", "image_index_file"}

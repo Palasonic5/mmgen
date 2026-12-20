@@ -23,6 +23,7 @@ Batch 1: the fixed 2,000-user subset (r23_prep.py, same users for every method).
                 counts and FLOPs (torch.utils.flop_counter, measured on the first 256 users) -> <out_file>
 Every job first runs a short anchor (P1a K_f 50 batch 64 on 2,048 users, C seqrec batch 64 on 512 users) to compare jobs.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import argparse
 import contextlib
 import functools
@@ -52,7 +53,7 @@ from r23_cfast import GPUTrieProcessor
 from r23_p1aopt import P1aOpt
 from utils import parse_dataset_args, parse_global_args, parse_test_args, prefix_allowed_tokens_fn
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 I122 = ".index_md122_a05_ep500_reassign.json"
 BEAM = {   # method -> (baseline dir, text index, image index, lists)
     "C": ("mql", ".index_lemb_mql.json", ".index_vitemb_mql.json", ("seqrec", "seqimage")),

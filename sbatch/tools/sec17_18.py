@@ -3,14 +3,15 @@
 Same sources and bootstrap as geo_sec15_16.py (2,000 resamples of the same users, seed 0, 95% percentile CI; HR@10, NDCG@10).
 BEST per dataset = the higher VALIDATION HR@10 at (iii) of V2-MFD and P1a (tie NDCG@10); nothing chosen on test.
 C lists are rebuilt from the saved beams with plugin_paired.per_user (asserted against the reported results).
-Usage (inside the env): MACREC=/scratch/yw8866/mmgen/macrec python sec17_18.py -> mmgen_runs/geo/sec17_18.json
+Usage (inside the env): MACREC=$MMGEN_ROOT/mmgen/macrec python sec17_18.py -> mmgen_runs/geo/sec17_18.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
 import numpy as np
 
-sys.path.insert(0, "/scratch/yw8866/mmgen/sbatch/tools")
+sys.path.insert(0, _MMGEN_ROOT + "/mmgen/sbatch/tools")
 import plugin_paired  # noqa: E402
 from geo_sec15_16 import J, R, diag, f, mfd_ranks, paired, score, train  # noqa: E402
 from geo_chain_paired import ranks as chain_ranks  # noqa: E402

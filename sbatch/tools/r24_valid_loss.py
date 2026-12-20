@@ -2,12 +2,13 @@
 checkpoint of P1a / B1 / B2 is evaluated on P1a's own validation set (MFDDataset "valid": sequence examples only) with P1a's own
 collator (MFDCollator) and loss (plain mean token CE) and compared with the run's recorded best eval_loss.
 Every validation example has 5 target tokens, so the example mean does not depend on the batch size."""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
 import torch
 
-sys.path.insert(0, "/scratch/yw8866/mmgen/macrec")
+sys.path.insert(0, _MMGEN_ROOT + "/mmgen/macrec")
 import r23_timing as RT  # noqa: E402
 from mfd_data import MFDCollator, MFDDataset  # noqa: E402
 from mfd_eval import load_mfd_model  # noqa: E402

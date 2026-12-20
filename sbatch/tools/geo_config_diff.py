@@ -16,6 +16,7 @@ Runs: each geometry dry run (run_geo_train.sh DRYRUN=1) vs its control's dry run
 Usage: python geo_config_diff.py <D> run [run ...] -> mmgen_runs/geo/gate/<D>/geo_config_diff.json (merged with runs
 recorded earlier); exit status = the run checks.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import ast
 import json
 import sys
@@ -24,7 +25,7 @@ import torch
 
 from plugin_config_diff import diff
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 PATHS = {"output_dir", "logging_dir", "run_name", "stats_file", "run_config_file"}
 GEOMETRY = {"model_class", "n_params"}
 VOLATILE = {"_n_gpu", "local_rank", "deepspeed_plugin", "accelerator_config", "hub_token", "push_to_hub_token",

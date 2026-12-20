@@ -5,16 +5,17 @@ MFD: eval_kf20 / eval_ii ranked_<split>.pt, sweep apply_test_ranks / sweep_valid
 control of the same decoder and dataset: 2,000 resamples of the same users, seed 0, 95% percentile CI, HR@10 and NDCG@10.
 Writes mmgen_runs/geo/sec15_16.json and prints the tables.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
 import numpy as np
 import torch
 
-sys.path.insert(0, "/scratch/yw8866/mmgen/sbatch/tools")
+sys.path.insert(0, _MMGEN_ROOT + "/mmgen/sbatch/tools")
 from geo_chain_paired import ranks as chain_ranks  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 
 
 def J(p):

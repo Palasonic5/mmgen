@@ -5,7 +5,9 @@
 # b256 = per-device batch 256 x accumulation 4 (P1a's batch; D's own is 1024 x 4). Everything else = the baseline's own settings.
 # train / eval -> mmgen_runs/baselines_tuned/<D>/<B>_<TAG>/seed<S>; dry / smoke -> mmgen_runs/geo/gate/r24_base/<D>/<B>_<TAG>/
 set -euo pipefail
-RUNS=/scratch/yw8866/mmgen_runs; G=$RUNS/geo/gate/r24_base/$D/${B}_$TAG
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+RUNS=$MMGEN_ROOT/mmgen_runs; G=$RUNS/geo/gate/r24_base/$D/${B}_$TAG
 unset LR_OVERRIDE BS_OVERRIDE SMOKE_STEPS DRYRUN GEOARGS OUTROOT
 for t in ${TAG//_/ }; do
   case $t in

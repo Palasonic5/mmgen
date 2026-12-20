@@ -2,6 +2,7 @@
 Allowed differences: the learning rate (lr tokens) and the batch size (b256); anything else is UNINTENDED. The smoke run (exact training
 command) must have finite losses and the requested learning rate / batch. -> geo/gate/r24_base/<D>/diff_<B>_<TAG>.json
 Usage: python r24_base_diff.py D B TAG"""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
@@ -9,7 +10,7 @@ from plugin_config_diff import diff
 from r21_config_diff import PATHS, VOLATILE, comparable
 
 D, B, TAG = sys.argv[1:]
-G = f"/scratch/yw8866/mmgen_runs/geo/gate/r24_base/{D}"
+G = f"{_MMGEN_ROOT}/mmgen_runs/geo/gate/r24_base/{D}"
 LRV = {"lr5e4": 5e-4, "lr3e4": 3e-4, "lr1e3": 1e-3, "lr2e3": 2e-3, "lr3e3": 3e-3, "lr4e3": 4e-3}
 toks = TAG.split("_")
 ok_keys = {"resolved_args.learning_rate", "training_args.learning_rate"} if any(t in LRV for t in toks) else set()

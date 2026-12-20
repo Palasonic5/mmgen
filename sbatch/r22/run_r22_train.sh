@@ -22,8 +22,10 @@
 #   dry-run folder. Without the suffix the command, name and paths are unchanged.
 # §25.1 (round 25, E9k4 lr search): suffixes _lr1e3 / _lr3e3 likewise -> mfd/<D>/r25_<VAR>/seed<S> (gate: tools/r25_config_diff.py --r22).
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 source /ext3/env.sh && conda activate py310
-RUNS=/scratch/yw8866/mmgen_runs; REPO=/scratch/yw8866/mmgen; DRYRUN=${DRYRUN:-0}; SMOKE=${SMOKE:-0}; EPOCHS=400
+RUNS=$MMGEN_ROOT/mmgen_runs; REPO=$MMGEN_ROOT/mmgen; DRYRUN=${DRYRUN:-0}; SMOKE=${SMOKE:-0}; EPOCHS=400
 SID=1+2+2; IDX=.index_md122_a05_ep500_reassign.json; EXTRA=""
 DRYDIR=${DRYDIR:-$RUNS/geo/gate/r22_dryrun}; LR=5e-4; BV=$VAR
 if [[ $VAR == *_lr2e3 ]]; then LR=2e-3; BV=${VAR%_lr2e3}; fi

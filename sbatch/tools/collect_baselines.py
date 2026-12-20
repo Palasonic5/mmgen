@@ -2,13 +2,14 @@
 per run the five metrics per list and split, training stats, inference cost; per dataset the tokenizer
 SID stats; per (dataset, baseline) the across-seed mean/std of the deciding list and the gap to target.
 Usage: python3 sbatch/tools/collect_baselines.py [out.json]"""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
 import statistics as st
 import sys
 
-ROOT = "/scratch/yw8866/mmgen_runs/baselines"
+ROOT = _MMGEN_ROOT + "/mmgen_runs/baselines"
 M = ["hit@1", "hit@5", "hit@10", "ndcg@5", "ndcg@10"]
 TARGET = {  # HR@10, NDCG@10 (MACRec paper Table 2; TIGER-text row = TIGER in that table)
     "tiger_text": {"Instruments": (0.1221, 0.0950), "Arts": (0.1167, 0.0806), "Games": (0.0857, 0.0453)},

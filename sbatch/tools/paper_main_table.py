@@ -8,11 +8,12 @@ Convention: bold = best of ALL rows (incl. †) per dataset and metric, underlin
 Rel. impr. = MD-MFD / best other row (incl. †) - 1, from the shown values.
 Light CPU only (csv + json). Usage: python3 sbatch/tools/paper_main_table.py > mmgen_runs/paper/main_table.md
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import csv
 import json
 
-R = "/scratch/yw8866/mmgen_runs"
-REPO = "/scratch/yw8866/mmgen"
+R = _MMGEN_ROOT + "/mmgen_runs"
+REPO = _MMGEN_ROOT + "/mmgen"
 DS = ("Arts", "Instruments", "Games")
 MET = ("hr1", "hr5", "hr10", "ndcg5", "ndcg10")
 HDR = ("HR@1", "HR@5", "HR@10", "NDCG@5", "NDCG@10")

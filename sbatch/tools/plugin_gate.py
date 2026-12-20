@@ -2,11 +2,12 @@
 view index files = the hashes recorded when they were built (plugin/<D>/<cfg>/views.json). Exit 1 on failure.
 Usage: python plugin_gate.py <D>:<plug122|plug122s|plug133|plug133s>
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import hashlib
 import json
 import sys
 
-RD = "/scratch/yw8866/mmgen_runs"
+RD = _MMGEN_ROOT + "/mmgen_runs"
 
 
 def sha(p):

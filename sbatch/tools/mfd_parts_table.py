@@ -2,10 +2,11 @@
 Part B settings are chosen on VALIDATION (mfd_sweep.py chosen.json); C/D "best single list" on validation HR@10.
 Usage: python3 mfd_parts_table.py  -> prints markdown, writes mmgen_runs/mfd/parts_tables.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import os
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 MFD = f"{RUNS}/mfd"
 CHAIN = {"122": "md122_a05_ep500_reassign", "133": "md133_a06_ep500_reassign"}
 OUT = {}

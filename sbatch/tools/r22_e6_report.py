@@ -13,6 +13,7 @@ Competitors = the f codes A01 ranks ABOVE the target's f (log P(f) strictly grea
    C-text level-1 bucket): share of in-region and out-of-region competitors that are history f codes
 User sets: all, C-hit / A01-miss, A01-hit / C-miss (hit = rank < 10). Out: geo/r22_e6.json + printed tables.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
@@ -24,7 +25,7 @@ import torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from round20_collect import c_lists_seed, rank_of  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 MD = ".index_md122_a05_ep500_reassign.json"
 BINS = (("1", 1, 1), ("2-3", 2, 3), ("4-5", 4, 5), ("6-10", 6, 10), ("11-20", 11, 20))
 

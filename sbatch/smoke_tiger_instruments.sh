@@ -8,17 +8,19 @@
 #   5) constrained-beam eval HR/NDCG     test_ddp_save.py --test_task seqrec --filter_items
 # All generated files go to $RUN (outside the repo). Step outputs are skipped if present.
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 source /ext3/env.sh && conda activate py310
 
-REPO=/scratch/yw8866/mmgen
+REPO=$MMGEN_ROOT/mmgen
 M=$REPO/macrec
 D=Instruments
-RUN=${RUN:-/scratch/yw8866/mmgen_runs/smoke_tiger_$D}
+RUN=${RUN:-$MMGEN_ROOT/mmgen_runs/smoke_tiger_$D}
 DATA=$RUN/data
 NAME=tiger_smoke
 EMB=$DATA/$D/$D.emb-llama-td.npy
 IDX=.index_lemb_$NAME.json
-PLM_CACHE=/scratch/yw8866/hf_cache/macrec_plm
+PLM_CACHE=$MMGEN_ROOT/hf_cache/macrec_plm
 T5_EPOCHS=${T5_EPOCHS:-5}
 RQ_EPOCHS=${RQ_EPOCHS:-200}
 mkdir -p "$DATA"

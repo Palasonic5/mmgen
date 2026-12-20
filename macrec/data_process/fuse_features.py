@@ -12,7 +12,7 @@ image features used by A/B (<D>.emb-llama-td.npy, <D>.emb-ViT-L-14.npy), rows in
   raw:  concat(text, image)                              -> <D>.emb-fused-raw.npy
 
 Writes <D>.emb-fused.stats.json with dims and per-modality norm statistics.
-Usage: python fuse_features.py --dataset Instruments --data_root /scratch/yw8866/mmgen_runs/data
+Usage: python fuse_features.py --dataset Instruments --data_root $MMGEN_ROOT/mmgen_runs/data
 """
 import argparse
 import json

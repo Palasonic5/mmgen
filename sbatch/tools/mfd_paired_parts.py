@@ -5,12 +5,13 @@ Sources: MFD eval_kf20/ranked_<split>.pt (joint list), MFD Part B apply_<split>_
 chain eval/<split>/save_seqrec_20.json (beams sorted by score).
 Usage (inside the env): python mfd_paired_parts.py -> mmgen_runs/mfd/paired_parts.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 
 import numpy as np
 import torch
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 IDX = {"122": ".index_md122_a05_ep500_reassign.json", "133": ".index_md133_a06_ep500_reassign.json"}
 CHAIN = {"122": "md122_a05_ep500_reassign", "133": "md133_a06_ep500_reassign"}
 NB = 2000

@@ -12,6 +12,7 @@ Groups: both hit, only C, only ours, neither. Per group:
   distinctiveness = cosine distance to the nearest other item in the LLaMA text and CLIP image feature spaces.
 Usage: MACREC=<macrec dir> python expl_part1.py <D> -> mmgen_runs/expl/<D>/part1.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import os
 import sys
@@ -23,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plugin_paired  # noqa: E402
 from geo_chain_paired import ranks as chain_ranks  # noqa: E402
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 POP_BUCKETS = [(0, 1), (1, 5), (5, 10), (10, 20), (20, 50), (50, 10 ** 9)]
 
 

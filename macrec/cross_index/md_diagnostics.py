@@ -17,6 +17,7 @@
 Usage: python md_diagnostics.py --ckpt <dir>/best.pth  -> <dir>/diagnostics.json
        --codes <dir>/codes_<tag>.npy --out_name diagnostics_<tag>.json : diagnose a given (e.g. reassigned) SID set
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import argparse
 import collections
 import json
@@ -31,7 +32,7 @@ from sklearn.metrics import adjusted_mutual_info_score
 from generate_indices_md import compute_codes, load
 from models.rqvae import RQVAE
 
-TOK = "/scratch/yw8866/mmgen_runs/baselines/{D}/tok/{name}/best_collision_model.pth"
+TOK = _MMGEN_ROOT + "/mmgen_runs/baselines/{D}/tok/{name}/best_collision_model.pth"
 
 
 def entropy(counter, n):

@@ -14,6 +14,7 @@ Modes:  python r22_e10_report.py                       report of every E10b / E1
         python r22_e10_report.py --final e10c|e10b     3 datasets x 3 seeds table vs P1a, A01, C with the pooled paired bootstrap
                                                        -> geo/r22_e10_<name>_final.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
@@ -27,7 +28,7 @@ from plugin_paired import ndcg, paired  # noqa: E402
 from r22_runs_report import f_analysis  # noqa: E402
 from round20_collect import c_lists_seed, rank_of  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 DS, SEEDS = ("Arts", "Instruments", "Games"), (42, 43, 44)
 KEYS = ("hr1", "hr5", "hr10", "ndcg5", "ndcg10")
 BETAS = {"E10b005": 0.05, "A01": 0.1, "E10b02": 0.2, "E10b05": 0.5}

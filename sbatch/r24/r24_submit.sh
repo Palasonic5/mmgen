@@ -5,8 +5,10 @@
 #  A1 + B  Arts + Instruments seed 42: r24 gates (VARS = A1 + B1 B2) -> packs of 4 -> evals + fdumps -> STAGE a1 (after the A1
 #          evals; carries the B eval IDs so STAGE ab waits for both tracks; see sbatch/r24/r24_stage.sbatch)
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 PART=${PART:-all}                                           # all | task0 | ab (resubmit one chain)
-REPO=/scratch/yw8866/mmgen; RUNS=/scratch/yw8866/mmgen_runs; L=$RUNS/logs/round24_jobs.txt
+REPO=$MMGEN_ROOT/mmgen; RUNS=$MMGEN_ROOT/mmgen_runs; L=$RUNS/logs/round24_jobs.txt
 cd $REPO
 [ -z "$(git status --porcelain -- macrec sbatch)" ] || { echo "commit macrec/ and sbatch/ first"; exit 1; }
 echo "=== $(date +%F) round 24 submit, commit $(git rev-parse --short HEAD)" | tee -a $L

@@ -11,7 +11,9 @@
 #     | mfd (MFD gates + both pack rows only; resubmission after a gate fix, chain jobs untouched)
 # Usage: bash sbatch/r25/r25_ablate_submit.sh [PART]
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; RUNS=/scratch/yw8866/mmgen_runs; L=$RUNS/logs/round25_jobs.txt
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; RUNS=$MMGEN_ROOT/mmgen_runs; L=$RUNS/logs/round25_jobs.txt
 PART=${1:-all}
 cd $REPO
 echo "=== $(date +%F) §25.7 ablations under F, PART=$PART, commit $(git rev-parse --short HEAD)" >> $L

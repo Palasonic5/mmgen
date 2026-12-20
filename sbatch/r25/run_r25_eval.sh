@@ -8,8 +8,10 @@
 # the same weights (same kind and epoch) share one evaluation (copied).
 # EVAL_RULES (§25.7, space-separated, e.g. "ema999hr" = F's rule): evaluate only these rules' checkpoints (others stay on disk).
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 source /ext3/env.sh && conda activate py310
-RUNS=/scratch/yw8866/mmgen_runs; IDX=.index_md122_a05_ep500_reassign.json; V1=$RUNS/md/sids/v1/$D/1+2+2
+RUNS=$MMGEN_ROOT/mmgen_runs; IDX=.index_md122_a05_ep500_reassign.json; V1=$RUNS/md/sids/v1/$D/1+2+2
 OUTSUB=${OUTSUB:-r21_eval}; FDUMP=${FDUMP:-1}
 [ "$(sha256sum < $RUNS/data/$D/$D$IDX | cut -d' ' -f1)" = "$(cut -d' ' -f1 $V1/index.sha256)" ] || { echo "index != v1"; exit 1; }
 SEL=$RUNS/mfd/$D/$RUN/seed$SEED/r25_select.json

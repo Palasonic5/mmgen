@@ -6,6 +6,7 @@ the target f's 5 nearest codebook neighbours, vs the chance share 5 / (n_f - 1);
 (when it is not the target f) is one of those 5 neighbours, vs the same chance rate.
 Usage: python r22_e3_report.py -> mmgen_runs/geo/r22_e3.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
@@ -18,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plugin_paired import paired  # noqa: E402
 from round20_collect import c_lists_seed, rank_of  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 
 
 def main():

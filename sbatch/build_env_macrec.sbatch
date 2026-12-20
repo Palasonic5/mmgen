@@ -8,14 +8,16 @@
 #SBATCH --mem=16GB
 #SBATCH --time=02:00:00
 #SBATCH --job-name=mmgen_build_env
-#SBATCH --output=/scratch/yw8866/mmgen_runs/logs/build_env_%j.out
+#SBATCH --output=/scratch/%u/mmgen_runs/logs/build_env_%j.out
 
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 SIF=/share/apps/images/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif
-SRC=/scratch/yw8866/grid_env/overlay-25GB-500K.ext3
-DST_DIR=/scratch/yw8866/envs/macrec
+SRC=${MMGEN_BASE_OVERLAY:-$MMGEN_ROOT/sing-genrec/overlay-25GB-500K.ext3}
+DST_DIR=$MMGEN_ROOT/envs/macrec
 DST=$DST_DIR/overlay-25GB-500K.ext3
-REPO=/scratch/yw8866/mmgen
+REPO=$MMGEN_ROOT/mmgen
 mkdir -p "$DST_DIR"
 
 # ---- 1) copy (skip if a complete copy already exists) ----

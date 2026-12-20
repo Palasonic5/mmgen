@@ -9,7 +9,9 @@
 #         checkpoints in one job (K_f 50, batch 1 / 64, H200) -> timing/r23/Arts/time_r24_main.json.
 # Task 4a / the paired D test run separately (tools/r24_main.py). Normal priority (the seed 43/44 chain is done).
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; RUNS=/scratch/yw8866/mmgen_runs; L=$RUNS/logs/round24_jobs.txt; cd $REPO
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; RUNS=$MMGEN_ROOT/mmgen_runs; L=$RUNS/logs/round24_jobs.txt; cd $REPO
 [ -z "$(git status --porcelain -- macrec sbatch)" ] || { echo "commit macrec/ and sbatch/ first"; exit 1; }
 K=--kill-on-invalid-dep=yes
 COMMIT=$(git rev-parse --short HEAD)

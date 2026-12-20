@@ -9,12 +9,14 @@
 #SBATCH --mem=8GB
 #SBATCH --time=00:30:00
 #SBATCH --job-name=mmgen_r21_combo
-#SBATCH --output=/scratch/yw8866/mmgen_runs/logs/%x_%j.out
+#SBATCH --output=/scratch/%u/mmgen_runs/logs/%x_%j.out
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; RUNS=/scratch/yw8866/mmgen_runs; L=$RUNS/logs/round21_jobs.txt
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; RUNS=$MMGEN_ROOT/mmgen_runs; L=$RUNS/logs/round21_jobs.txt
 SIF=/share/apps/images/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif
-OVERLAY=/scratch/yw8866/envs/macrec/overlay-25GB-500K.ext3
-singularity exec --bind /scratch/yw8866 --overlay "$OVERLAY":ro "$SIF" /bin/bash -c "
+OVERLAY=$MMGEN_ROOT/envs/macrec/overlay-25GB-500K.ext3
+singularity exec --bind $MMGEN_ROOT --overlay "$OVERLAY":ro "$SIF" /bin/bash -c "
 source /ext3/env.sh && conda activate py310 && python -u $REPO/sbatch/tools/r21_combo_choice.py"
 VARS=$(cat $RUNS/geo/r21_combo_choice.txt)
 if [ -z "$VARS" ]; then echo "combo stage: no combo beats both C033 and A01 on Arts valid; nothing chained" | tee -a $L; exit 0; fi

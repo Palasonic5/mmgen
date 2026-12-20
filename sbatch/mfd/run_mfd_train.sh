@@ -11,8 +11,10 @@
 #   tools/mfd_mt_real_diff.py), so the real runs are also checked against mfd122_mv's real training_args.bin.
 # DRYRUN=1: the exact training command through mfd_dryrun.py into mmgen_runs/mfd/mt_gate/dryrun/<D>/<run> (no training).
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 source /ext3/env.sh && conda activate py310
-RUNS=/scratch/yw8866/mmgen_runs; REPO=/scratch/yw8866/mmgen
+RUNS=$MMGEN_ROOT/mmgen_runs; REPO=$MMGEN_ROOT/mmgen
 case $CFG in
   122) IDX=.index_md122_a05_ep500_reassign.json; V1=$RUNS/md/sids/v1/$D/1+2+2 ;;
   133) IDX=.index_md133_a06_ep500_reassign.json; V1=$RUNS/md/sids/v1/$D/1+3+3 ;;

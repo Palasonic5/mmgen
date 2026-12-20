@@ -13,16 +13,18 @@
 # Run dir mmgen_runs/syngr/<D>/<SETTING><TFV>/seed<S>. Env: D, SEED, SG (snapshot of third_party/SynGR), W (snapshot of
 # third_party/syngr_wrap), SMOKE (0 = full run; N = N steps, gate).
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 : "${D:?}" "${SEED:?}" "${SG:?}" "${W:?}"
-DATA=/scratch/yw8866/mmgen_runs/data
+DATA=$MMGEN_ROOT/mmgen_runs/data
 SETTING=${SETTING:-code}; TFV=${TFV:-447}; RUN=$SETTING$TFV
 case $SETTING in code) BS=2048; ALPHA=0.1; SPLIT=4 ;; paper) BS=256; ALPHA=0.003; SPLIT=1 ;; *) echo "SETTING code|paper"; exit 2 ;; esac
-if [ "$TFV" = 445 ]; then export PYTHONPATH=/scratch/yw8866/envs/syngr_tf445 SYNGR_TF_EXPECT=4.45.0   # README pin, before the overlay's 4.47
+if [ "$TFV" = 445 ]; then export PYTHONPATH=$MMGEN_ROOT/envs/syngr_tf445 SYNGR_TF_EXPECT=4.45.0   # README pin, before the overlay's 4.47
 else export SYNGR_TF_EXPECT=4.47.0; fi
 export SYNGR_SPLIT=$SPLIT     # code setting: 2,048 per pass needs > 80 GB; 4 chunks with the same summed gradient (syngr_train.py training_step)
 SMOKE=${SMOKE:-0}
-if [ "$SMOKE" != 0 ]; then OUT=/scratch/yw8866/mmgen_runs/syngr/gate/$RUN/$D; rm -rf $OUT; EXTRA="--smoke_steps $SMOKE"
-else OUT=/scratch/yw8866/mmgen_runs/syngr/$D/$RUN/seed$SEED; EXTRA=""; fi
+if [ "$SMOKE" != 0 ]; then OUT=$MMGEN_ROOT/mmgen_runs/syngr/gate/$RUN/$D; rm -rf $OUT; EXTRA="--smoke_steps $SMOKE"
+else OUT=$MMGEN_ROOT/mmgen_runs/syngr/$D/$RUN/seed$SEED; EXTRA=""; fi
 mkdir -p $OUT
 # resume only from COMPLETE checkpoints (wrap_state.pt is written last); newest = highest step
 RESUME=""
@@ -31,7 +33,7 @@ if [ "$SMOKE" = 0 ] && [ -f $OUT/model.safetensors ] && [ -f $OUT/trainer_state.
 if [ "$SMOKE" = 0 ] && [ -n "$LAST" ]; then RESUME="--resume_from_checkpoint $LAST"; echo "resume from $LAST"; fi
 cat > $OUT/run_cmd.json <<J
 {"dataset":"$D","seed":$SEED,"setting":"$SETTING","transformers_pin":"$TFV","per_device_batch":$BS,"grad_accum":4,"split":$SPLIT,"alpha":$ALPHA,"syngr_commit":"$(cat $SG/SYNGR_COMMIT)","wrapper":"third_party/syngr_wrap/syngr_train.py","job":"${SLURM_JOB_ID:-}",
- "repo_commit":"$(cd /scratch/yw8866/mmgen && git rev-parse HEAD)","pythonpath":"${PYTHONPATH:-}","resume":"$RESUME"}
+ "repo_commit":"$(cd $MMGEN_ROOT/mmgen && git rev-parse HEAD)","pythonpath":"${PYTHONPATH:-}","resume":"$RESUME"}
 J
 cd $SG
 RC=0

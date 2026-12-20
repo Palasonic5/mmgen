@@ -20,6 +20,7 @@ Args (2026-12-17, PAPER_REPORT §8.1 re-run on MD-MFD): --run <mfd run dir> (def
 the model's f distribution> (default e4_A01; MD-MFD: fdump_r25_sel__ema999hr_s42, the same r22_e4_first --kind mfd output) --ds "<datasets>"
 --out <json> (default geo/r22_e4.json). The label "A01 f" in the output means "the given model's f" whatever --run is.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import argparse
 import json
 import os
@@ -33,7 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from expl_top10 import c_lists  # noqa: E402
 from round20_collect import rank_of  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 BIG = 10 ** 9
 MD = ".index_md122_a05_ep500_reassign.json"
 PARTS = {  # name: (e4 file, key, index file, baseline run for the final list or None)

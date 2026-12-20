@@ -6,8 +6,10 @@
 # Gate before training: struct_check.json all_pass (sanity 4-5) and struct_config_diff.json runs.<run>.ok (sanity 1).
 # DRYRUN=1: the exact command through struct_dryrun.py into mmgen_runs/struct/gate/dryrun/<D>/<run> (no training).
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 source /ext3/env.sh && conda activate py310
-RUNS=/scratch/yw8866/mmgen_runs; REPO=/scratch/yw8866/mmgen; DRYRUN=${DRYRUN:-0}
+RUNS=$MMGEN_ROOT/mmgen_runs; REPO=$MMGEN_ROOT/mmgen; DRYRUN=${DRYRUN:-0}
 IDX=.index_md122_a05_ep500_reassign.json; V1=$RUNS/md/sids/v1/$D/1+2+2
 case $VAR in E1|E2) ;; *) echo "VAR must be E1 or E2"; exit 1 ;; esac
 NAME=chain122_$VAR; OUT=$RUNS/struct/$D/$NAME/seed$SEED

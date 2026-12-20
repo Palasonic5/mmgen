@@ -7,6 +7,7 @@ Rescued = P1a misses (rank >= 10), run hits; lost = the reverse. Each is split b
   tie         equal
 plus the mean change of the target's margin on rescued / lost users.  Usage: python r21_gain_report.py <D> -> geo/r21_gain_<D>.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
@@ -15,7 +16,7 @@ import sys
 import numpy as np
 import torch
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 BIG = 10 ** 6
 
 

@@ -7,12 +7,13 @@ Allowed differences: run-dir paths, volatile fields, and per variant
   C*:                   train examples per task keyed seqrec_itemrand instead of seqrec_mv (same count 3n)
 Anything else is UNINTENDED -> not ok. Usage: python r21_config_diff.py <D> VAR [VAR ...] -> geo/gate/<D>/r21_config_diff.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
 from plugin_config_diff import diff
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 PATHS = {"output_dir", "logging_dir", "run_name", "stats_file", "run_config_file"}
 VOLATILE = {"_n_gpu", "local_rank", "deepspeed_plugin", "accelerator_config", "hub_token", "push_to_hub_token",
             "torch_compile_backend", "torch_compile_mode"}

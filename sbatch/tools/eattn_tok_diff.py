@@ -8,6 +8,7 @@
 (3) the projections' first layers together have exactly the shape of E's first encoder layer ([2048, 4096] + [2048, 768] = [2048, 4864]);
 (4) the 5-step smoke checks (main_eattn.py) passed.
 -> mmgen_runs/e_attn/gate/<D>/tok_diff.json; exit 1 unless ok. Usage (container): python eattn_tok_diff.py D"""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import os
 import sys
@@ -15,7 +16,7 @@ import sys
 import torch
 
 D = sys.argv[1]
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 G = f"{R}/e_attn/gate/{D}"
 ref = torch.load(f"{R}/baselines/{D}/tok/tiger_fraw/best_collision_model.pth", map_location="cpu", weights_only=False)
 new = torch.load(f"{G}/smoke/smoke.pth", map_location="cpu", weights_only=False)

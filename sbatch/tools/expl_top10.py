@@ -11,6 +11,7 @@ one setting per model chosen on VALIDATION HR@10 (tie NDCG@10), applied once to 
 without the fix and vs C merged. Writes mmgen_runs/expl/<D>/top10.json.
 Usage: python expl_top10.py <D> tag [tag ...] [--fix]
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import os
 import sys
@@ -21,7 +22,7 @@ import torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plugin_paired  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 KS = (1, 2, 3, 5, 10)
 CAPS = (1, 2, 3, 5)
 LAMBDAS = (0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0)

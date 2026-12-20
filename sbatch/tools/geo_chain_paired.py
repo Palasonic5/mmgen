@@ -3,12 +3,13 @@ Per-user rank of the target in each run's 20-beam list (eval/<split>/save_seqrec
 2,000 resamples of the same users, seed 0, 95% percentile CI, HR@10 and NDCG@10, valid and test.
 Usage: python3 geo_chain_paired.py [D] -> mmgen_runs/geo/<D>/chain_paired.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
 import numpy as np
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 
 
 def ranks(base, split):

@@ -3,11 +3,12 @@ baselines, Instruments, seed 42, test with validation next to it. C/D "best sing
 VALIDATION HR@10 (nothing is chosen on test). ms/user is the GPU time inside decoding (H200 unless noted).
 Usage: python3 mfd_table.py [--dataset Instruments] [--k_f 20]  -> prints markdown, writes mfd_table.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import argparse
 import json
 import os
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 M = ["hit@1", "hit@5", "hit@10", "ndcg@5", "ndcg@10"]
 
 

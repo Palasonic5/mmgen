@@ -3,10 +3,12 @@
 # Optional ONLY="mql macrecpaper" restricts to those tokenizers (tags: tiger tiger_fnorm tiger_fnormj tiger_fraw mql macrec macrecpaper).
 # Outputs: $DATA/$D/$D.index_<tag>.json + $RUN/tok/<tag>/ (ckpts, logs, stats). Skips finished steps.
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 source /ext3/env.sh && conda activate py310
-REPO=/scratch/yw8866/mmgen; M=$REPO/macrec; CI=$M/cross_index
-DATA=/scratch/yw8866/mmgen_runs/data
-TOK=/scratch/yw8866/mmgen_runs/baselines/$D/tok; mkdir -p $TOK
+REPO=$MMGEN_ROOT/mmgen; M=$REPO/macrec; CI=$M/cross_index
+DATA=$MMGEN_ROOT/mmgen_runs/data
+TOK=$MMGEN_ROOT/mmgen_runs/baselines/$D/tok; mkdir -p $TOK
 TXT=$DATA/$D/$D.emb-llama-td.npy; IMGE=$DATA/$D/$D.emb-ViT-L-14.npy
 # numpy>=2 breaks the str()-based de-dup in the reassignment generators -> numpy-1 reprs
 LEGACY="import sys, runpy, numpy as np; np.set_printoptions(legacy='1.25'); s=sys.argv[1]; sys.argv=sys.argv[1:]; runpy.run_path(s, run_name='__main__')"

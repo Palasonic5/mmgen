@@ -8,6 +8,7 @@ Pooled paired bootstrap (information only): per-user differences of all users of
 dataset (stratified), per seed and pooled over seeds (per-user difference averaged over the 3 seeds, same users).
 Usage: python r21_seeds_all.py -> mmgen_runs/geo/r21_seeds_all.json (missing runs are listed and skipped)
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import os
 import sys
@@ -19,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plugin_paired import ndcg, paired  # noqa: E402
 from round20_collect import c_lists_seed, rank_of  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 DS, SEEDS = ("Instruments", "Arts", "Games"), (42, 43, 44)
 RUNS = {"P1a": "mfd122_mv_geoP1a", "A01": "r21_A01"}
 hr = lambda r: (r < 10).astype(float)

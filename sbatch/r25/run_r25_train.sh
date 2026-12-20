@@ -21,8 +21,10 @@
 # -> mmgen_runs/mfd/<D>/r25_<VAR>/seed<S> (sel: also the per-rule checkpoint run dirs r25_<VAR>__<rule>/seed<S>).
 # Gate: geo/gate/<D>/r25_config_diff.json runs.r25_<VAR>.ok + geo/gate/r25_smoke/<D>/r25_<VAR>/{smoke,smoke_r25}.json ok.
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 source /ext3/env.sh && conda activate py310
-RUNS=/scratch/yw8866/mmgen_runs; REPO=/scratch/yw8866/mmgen; DRYRUN=${DRYRUN:-0}; SMOKE=${SMOKE:-0}
+RUNS=$MMGEN_ROOT/mmgen_runs; REPO=$MMGEN_ROOT/mmgen; DRYRUN=${DRYRUN:-0}; SMOKE=${SMOKE:-0}
 SID=1+2+2; IDX=.index_md122_a05_ep500_reassign.json
 EPOCHS=400; LR=2e-3; WD=0.01; DROP=0.1; DM=128; DFF=1024; NH=6; NL=4; GA=4; WU=0.01; EXTRA=""
 GEOARGS="--geo codebook --item_enc"; TASKS=seqrec_mv

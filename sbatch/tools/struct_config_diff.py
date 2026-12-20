@@ -5,13 +5,14 @@ dry run's struct_init.json must state the intended mode. Anything else is UNINTE
 Run inside the env next to copies of geo_config_diff.py and plugin_config_diff.py.
 Usage: python struct_config_diff.py <D> run [run ...] -> mmgen_runs/struct/gate/<D>/struct_config_diff.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
 from geo_config_diff import classify, comparable
 from plugin_config_diff import diff
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 
 
 def main():

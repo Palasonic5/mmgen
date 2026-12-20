@@ -5,12 +5,13 @@ per prefix for sequence tasks, one per item for item2image/image2item, two per i
 Examples seen = optimizer steps x effective batch.
 Usage: python3 train_examples.py [--datasets Instruments Arts] [--seed 42]
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import argparse
 import glob
 import json
 import os
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 
 
 def counts(D):

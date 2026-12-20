@@ -1,6 +1,7 @@
 """§21: best run per family (G0, A, B, C) by Arts valid HR@10, plain inference (tie NDCG@10) -> geo/r21_family_choice.json/.txt."""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 X = json.load(open(f"{R}/geo/r21_Arts.json"))["runs"]
 fam = {"G0": ["r21_G0"], "A": ["r21_A01", "r21_A05"], "B": ["r21_B01", "r21_B05"], "C": ["r21_C033", "r21_C060"]}
 ch = {}

@@ -8,6 +8,7 @@
  5 training cost from existing logs (optimizer steps and wall-clock to the best checkpoint, GPU-hours, GPU type)
 Out: timing/r23/r23_report.json + printed tables.  Usage: python r23_report.py
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
@@ -15,7 +16,7 @@ import re
 
 import numpy as np
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 T = f"{R}/timing/r23"
 DS = ("Arts", "Instruments", "Games")
 BASE = {"C": "mql", "D": "macrecpaper", "TIGER": "tiger_text", "chain": "md122_a05_ep500_reassign"}

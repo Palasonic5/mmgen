@@ -9,9 +9,11 @@
 #  reports: tools/r24_baselines.py (after the baseline evals), tools/r24_lrspec.py (after every eval)
 # PART=mfd (resubmit, 2026-11-26: the first MFD gates failed on a config-diff whitelist gap for v2) submits only the MFD part;
 #  BE=":<job>:<job>..." = the baseline eval jobs already queued, so the lr-specificity report still waits for them
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 PART=${PART:-all}; BE=${BE:-}
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; RUNS=/scratch/yw8866/mmgen_runs; L=$RUNS/logs/round24_jobs.txt; cd $REPO
+REPO=$MMGEN_ROOT/mmgen; RUNS=$MMGEN_ROOT/mmgen_runs; L=$RUNS/logs/round24_jobs.txt; cd $REPO
 [ -z "$(git status --porcelain -- macrec sbatch)" ] || { echo "commit macrec/ and sbatch/ first"; exit 1; }
 K=--kill-on-invalid-dep=yes; N=--nice=500
 echo "=== $(date +%F) round 24 wave 4, commit $(git rev-parse --short HEAD)" | tee -a $L

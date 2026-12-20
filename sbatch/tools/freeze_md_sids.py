@@ -1,6 +1,6 @@
 """Freeze one MD-RQ-VAE SID set into a versioned directory (never overwritten once locked).
 
-  /scratch/yw8866/mmgen_runs/md/sids/<version>/<D>/<cfg>/
+  $MMGEN_ROOT/mmgen_runs/md/sids/<version>/<D>/<cfg>/
       tokenizer.pth          copy of the tokenizer checkpoint (final.pth: last epoch, no selection)
       run_config.json        resolved tokenizer config
       index.json             item -> SID (the reassigned, token-free index)
@@ -14,6 +14,7 @@ Usage: python3 freeze_md_sids.py --dataset Instruments --cfg 122 [--version v1] 
        sids/superseded/<version>_<UTC date>/<D>/<cfg>/ (kept, STATUS says why), then rewritten.
 Refuses to touch a locked directory; a change needs a new --version and a --note.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import argparse
 import datetime
 import hashlib
@@ -22,7 +23,7 @@ import os
 import shutil
 import stat
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 # official from 2026-10-27: final-epoch checkpoint (superseded: best.pth + md1X2_a0X_reassign)
 CFG = {"122": ("a05_122", "md122_a05_ep500_reassign"), "133": ("a06_133", "md133_a06_ep500_reassign")}
 CKPT = "final.pth"

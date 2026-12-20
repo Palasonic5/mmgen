@@ -7,6 +7,7 @@ Step 2 (mfd/Arts/r22_E2g*/seed42/r22_e2eval): chosen w, valid / test, CIs vs A01
 Task-0 split vs A01 for the chosen config: rescued / lost users, rank change mostly across f buckets vs within.
 Usage: python r22_e2_report.py -> mmgen_runs/geo/r22_e2.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
@@ -20,7 +21,7 @@ from expl_top10 import c_lists  # noqa: E402
 from plugin_paired import paired  # noqa: E402
 from round20_collect import rank_of  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 BIG = 10 ** 6
 
 

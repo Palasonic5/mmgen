@@ -18,13 +18,14 @@ every user: consecutive transitions f(i_t) -> f(i_t+1)), so valid / test targets
    of the eps mass on the 10 nearest neighbours (bisection).
 Usage: python geo_data_check.py <D> -> mmgen_runs/geo/<D>/data_check.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
 import numpy as np
 import torch
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 KS = (1, 5, 10, 20)
 
 

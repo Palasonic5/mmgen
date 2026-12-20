@@ -3,9 +3,11 @@
 # $SG), its shipped settings (index/script/run_cross_rqvae.sh + gen_code_dis.sh) with ONE change: --datasets $D (target domain only;
 # shipped = 9 domains jointly). Output: $DATA/$D/$D.index_{lemb,vitemb}_syngr.json (+ sha256), logs + stats in mmgen_runs/syngr/$D/tok/.
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 : "${D:?}" "${SG:?}"
-DATA=/scratch/yw8866/mmgen_runs/data; REPO=/scratch/yw8866/mmgen
-O=/scratch/yw8866/mmgen_runs/syngr/$D/tok; mkdir -p $O
+DATA=$MMGEN_ROOT/mmgen_runs/data; REPO=$MMGEN_ROOT/mmgen
+O=$MMGEN_ROOT/mmgen_runs/syngr/$D/tok; mkdir -p $O
 # numpy >= 2 prints np.int64 inside str(code) -> SynGR's string de-dup would miss collisions; legacy printing = SynGR's numpy 1.24
 LEGACY="import sys, runpy, numpy as np; np.set_printoptions(legacy='1.25'); s=sys.argv[1]; sys.argv=sys.argv[1:]; runpy.run_path(s, run_name='__main__')"
 cd $SG/index

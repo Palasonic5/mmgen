@@ -8,6 +8,7 @@ regime controls (G0acc - P1a grouping, G0 - G0acc clipping / optimiser, A01acc -
 §21.4 combos vs P1a, C033, A01, A01acc.
 Usage: python r21_collect.py <D> [run ...] (default: every mfd/<D>/r21_*/seed42 with an eval) -> mmgen_runs/geo/r21_<D>.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
@@ -20,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plugin_paired import ndcg, paired  # noqa: E402
 from round20_collect import c_lists_seed, rank_of  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 REF = "mfd122_mv_geoP1a"
 PAIRS = [("r21_G0acc", REF), ("r21_G0", "r21_G0acc"), ("r21_A01acc", "r21_G0acc"), ("r21_A01", "r21_G0"), ("r21_A01acc", REF),
          ("r21_A01", "r21_A01acc"), ("r21_C033", REF)] + \

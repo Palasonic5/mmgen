@@ -4,12 +4,13 @@ merged), the MD chain decoder (seqrec only) and the best MFD setting (chosen on 
 variants evaluated in docs/MFD_REPORT.md). Also the view-building and first-token tables and the paired CIs.
 Usage: python3 plugin_table.py  -> prints markdown, writes mmgen_runs/plugin/tables.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import os
 
 import statistics as st
 
-RD = "/scratch/yw8866/mmgen_runs"
+RD = _MMGEN_ROOT + "/mmgen_runs"
 M = ["hit@1", "hit@5", "hit@10", "ndcg@5", "ndcg@10"]
 PLUG = {"Instruments": ["plug122", "plug122s", "plug133", "plug133s"], "Arts": ["plug122", "plug133"]}
 NAME = {"plug122": "plug-in 1+2+2 main", "plug122s": "plug-in 1+2+2 shared-f", "plug133": "plug-in 1+3+3 main",

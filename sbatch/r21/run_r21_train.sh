@@ -18,8 +18,10 @@
 #   + geo/gate/r21_smoke/<D>/r24_<VAR>_lr2e3/smoke.json ok. SMOKE=1: the exact command for 5 real optimizer steps -> that smoke.json.
 #   Without the suffix the command, name and paths are unchanged.
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 source /ext3/env.sh && conda activate py310
-RUNS=/scratch/yw8866/mmgen_runs; REPO=/scratch/yw8866/mmgen; DRYRUN=${DRYRUN:-0}; SMOKE=${SMOKE:-0}; EPOCHS=400
+RUNS=$MMGEN_ROOT/mmgen_runs; REPO=$MMGEN_ROOT/mmgen; DRYRUN=${DRYRUN:-0}; SMOKE=${SMOKE:-0}; EPOCHS=400
 DRYDIR=${DRYDIR:-$RUNS/geo/gate/r21_dryrun}; LR=5e-4; BV=$VAR
 if [[ $VAR == *_lr2e3 ]]; then LR=2e-3; BV=${VAR%_lr2e3}; fi
 IDX=.index_md122_a05_ep500_reassign.json; V1=$RUNS/md/sids/v1/$D/1+2+2

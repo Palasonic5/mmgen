@@ -1,7 +1,8 @@
 """Feature sanity: shapes per dataset; Instruments vs MQL4GRec's published embeddings (row cosine)."""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import numpy as np, os
-DATA = "/scratch/yw8866/mmgen_runs/data"
-REF = "/scratch/yw8866/tmp/ref/MQL4GRec/data/Instruments"
+DATA = _MMGEN_ROOT + "/mmgen_runs/data"
+REF = _MMGEN_ROOT + "/tmp/ref/MQL4GRec/data/Instruments"
 for D in ["Instruments", "Arts", "Games"]:
     for tag in ["llama-td", "ViT-L-14"]:
         p = f"{DATA}/{D}/{D}.emb-{tag}.npy"

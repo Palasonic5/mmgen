@@ -7,16 +7,18 @@
 #SBATCH --mem=32GB
 #SBATCH --time=08:00:00
 #SBATCH --job-name=mmgen_fetch_images
-#SBATCH --output=/scratch/yw8866/mmgen_runs/logs/%x_%j.out
+#SBATCH --output=/scratch/%u/mmgen_runs/logs/%x_%j.out
 
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen
 SIF=/share/apps/images/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif
-OVERLAY=/scratch/yw8866/envs/macrec/overlay-25GB-500K.ext3
-RAW=/scratch/yw8866/mmgen_runs/raw/amazon18
-DATA=/scratch/yw8866/mmgen_runs/data
+OVERLAY=$MMGEN_ROOT/envs/macrec/overlay-25GB-500K.ext3
+RAW=$MMGEN_ROOT/mmgen_runs/raw/amazon18
+DATA=$MMGEN_ROOT/mmgen_runs/data
 mkdir -p $RAW/Metadata $RAW/Images $DATA
-export TMPDIR=/scratch/yw8866/tmp/slurm_$SLURM_JOB_ID; mkdir -p "$TMPDIR"
+export TMPDIR=$MMGEN_ROOT/tmp/slurm_$SLURM_JOB_ID; mkdir -p "$TMPDIR"
 
 BASE=https://mcauleylab.ucsd.edu/public_datasets/data/amazon_v2/metaFiles2
 for F in Musical_Instruments Arts_Crafts_and_Sewing Video_Games; do
@@ -28,7 +30,7 @@ for D in Instruments Arts Games; do
   [ -d $DATA/$D ] || cp -r $REPO/macrec/data/$D $DATA/$D
 done
 
-singularity exec --bind /scratch/yw8866 --overlay "$OVERLAY":ro "$SIF" /bin/bash -c "
+singularity exec --bind $MMGEN_ROOT --overlay "$OVERLAY":ro "$SIF" /bin/bash -c "
 set -e; source /ext3/env.sh && conda activate py310
 cd $REPO/macrec/data_process
 for D in Instruments Arts Games; do

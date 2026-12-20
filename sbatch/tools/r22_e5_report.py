@@ -7,6 +7,7 @@ merged list of the same seed): rescued / lost (and over all users), and how the 
 the target's region / other region), users whose target is kept.
 Out: geo/r22_e5.json + printed tables.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
@@ -19,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plugin_paired import paired  # noqa: E402
 from round20_collect import c_lists_seed, rank_of  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 ORACLE = ("oracle_ctext", "oracle_cimage")
 
 

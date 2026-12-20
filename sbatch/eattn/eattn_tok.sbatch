@@ -17,19 +17,21 @@
 #SBATCH --time=04:00:00
 #SBATCH --gres=gpu:1
 #SBATCH --job-name=mmgen_eattn_tok
-#SBATCH --output=/scratch/yw8866/mmgen_runs/logs/%x_%j.out
+#SBATCH --output=/scratch/%u/mmgen_runs/logs/%x_%j.out
 set -euo pipefail
 module purge
-REPO=/scratch/yw8866/mmgen; RUNS=/scratch/yw8866/mmgen_runs; DATA=$RUNS/data
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; RUNS=$MMGEN_ROOT/mmgen_runs; DATA=$RUNS/data
 SIF=/share/apps/images/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif
-OVERLAY=/scratch/yw8866/envs/macrec/overlay-25GB-500K.ext3   # always :ro in jobs
-export HF_HOME=/scratch/yw8866/hf_cache USE_TF=0 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
-export TMPDIR=/scratch/yw8866/tmp/slurm_$SLURM_JOB_ID; mkdir -p "$TMPDIR"
+OVERLAY=$MMGEN_ROOT/envs/macrec/overlay-25GB-500K.ext3   # always :ro in jobs
+export HF_HOME=$MMGEN_ROOT/hf_cache USE_TF=0 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
+export TMPDIR=$MMGEN_ROOT/tmp/slurm_$SLURM_JOB_ID; mkdir -p "$TMPDIR"
 CI=$TMPDIR/cross_index; cp -r $REPO/macrec/cross_index $CI; rm -rf $CI/__pycache__ $CI/models/__pycache__
 T=$TMPDIR/tools; mkdir -p $T; cp $REPO/sbatch/tools/*.py $T/
 : "${MODE:?}"; D=${D:-"Arts Instruments Games"}
 echo "job $SLURM_JOB_ID on $(hostname) MODE=$MODE D=$D commit $(cd $REPO && git rev-parse --short HEAD)"
-SING="singularity exec --nv --bind /scratch/yw8866 --overlay $OVERLAY:ro $SIF /bin/bash -c"
+SING="singularity exec --nv --bind $MMGEN_ROOT --overlay $OVERLAY:ro $SIF /bin/bash -c"
 PY="source /ext3/env.sh && conda activate py310"
 tdim() { $SING "$PY && python -c \"import numpy as np; print(np.load('$DATA/$1/$1.emb-llama-td.npy', mmap_mode='r').shape[1])\"" | tail -1; }
 COMMON="--num_emb_list 256 256 256 --sk_epsilons 0.0 0.0 0.0 --device cuda:0 --eval_step 2 --batch_size 2048 --epochs 500"

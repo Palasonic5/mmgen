@@ -8,6 +8,7 @@ the target f that contain an item of the target's C-text level-1 bucket) in A01 
 --stage: print the E7 variants whose Arts seed-42 valid HR@10 beats A01's (one per line) to geo/r22_e7_stage.txt.
 Out: geo/r22_e7.json + printed tables.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
@@ -20,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plugin_paired import paired  # noqa: E402
 from round20_collect import c_lists_seed, rank_of  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 MD = ".index_md122_a05_ep500_reassign.json"
 KEYS = ("hr1", "hr5", "hr10", "ndcg5", "ndcg10")
 

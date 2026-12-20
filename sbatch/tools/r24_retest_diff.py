@@ -5,12 +5,13 @@ tools/r24_config_diff.py. Family: E* -> run_r22_train.sh (r22_* reference), else
 Writes runs.r24_<VAR>_lr2e3 into geo/gate/<D>/r21_config_diff.json or r22_config_diff.json (merged; other entries untouched),
 which is what run_r21_train.sh / run_r22_train.sh check before training.
 Usage: python r24_retest_diff.py <D> VAR [VAR ...]   (VAR without the suffix, e.g. A01 C033 E9k4)"""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
 from r24_config_diff import LR, classify
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 
 
 def main():

@@ -10,13 +10,14 @@ Allowed: run-dir paths, volatile fields and per variant
         same batch 256 x 4, same train examples / task key seqrec_mv, no new parameters)
 Anything else is UNINTENDED -> not ok.  Usage: python r22_config_diff.py <D> VAR [VAR ...] -> geo/gate/<D>/r22_config_diff.json (merged)
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
 from plugin_config_diff import diff
 from r21_config_diff import PATHS, VOLATILE, comparable
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 OK = {"E2": {"model_class", "n_params", "model_config.r22_aux", "model_config.r22_aux_nt", "model_config.r22_aux_ni"},
       "E7": {"model_class", "n_params", "model_config.r22_e7"},
       "E8": {"model_class", "n_params", "model_config.r22_e8"},

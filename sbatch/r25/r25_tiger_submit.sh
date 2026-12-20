@@ -3,7 +3,9 @@
 # every dataset: Arts / Instruments seeds 43, 44 and Games seeds 42-44 (gate first: Games had no lr-1e-3 run) through the §24.4 path
 # (r24_base_pack / r24_base_eval with RUNS D:B:TAG:SEED) -> baselines_tuned/<D>/tiger_text_lr1e3/seed<S>. One evaluation per job.
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; L=/scratch/yw8866/mmgen_runs/logs/round25_jobs.txt; cd $REPO
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; L=$MMGEN_ROOT/mmgen_runs/logs/round25_jobs.txt; cd $REPO
 G=$(sbatch --parsable --export=ALL,RUNS="Games:tiger_text:lr1e3" sbatch/r24/r24_base_gate.sbatch)
 P1=$(sbatch --parsable --nice=50 --time=20:00:00 --export=ALL,RUNS="Arts:tiger_text:lr1e3:43 Arts:tiger_text:lr1e3:44 Instruments:tiger_text:lr1e3:43 Instruments:tiger_text:lr1e3:44" sbatch/r24/r24_base_pack.sbatch)
 P2=$(sbatch --parsable --nice=50 --time=20:00:00 --dependency=afterok:$G --export=ALL,RUNS="Games:tiger_text:lr1e3:42 Games:tiger_text:lr1e3:43 Games:tiger_text:lr1e3:44" sbatch/r24/r24_base_pack.sbatch)

@@ -9,19 +9,21 @@
 #SBATCH --mem=64GB
 #SBATCH --time=12:00:00
 #SBATCH --job-name=mmgen_kmeans
-#SBATCH --output=/scratch/yw8866/mmgen_runs/logs/%x_%j.out
+#SBATCH --output=/scratch/%u/mmgen_runs/logs/%x_%j.out
 
 set -euo pipefail
 module purge
-REPO=/scratch/yw8866/mmgen
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen
 SIF=/share/apps/images/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif
-OVERLAY=/scratch/yw8866/envs/macrec/overlay-25GB-500K.ext3   # always :ro in jobs
-DATA=/scratch/yw8866/mmgen_runs/data
+OVERLAY=$MMGEN_ROOT/envs/macrec/overlay-25GB-500K.ext3   # always :ro in jobs
+DATA=$MMGEN_ROOT/mmgen_runs/data
 echo "job $SLURM_JOB_ID on $(hostname)  D=$D  commit $(cd $REPO && git rev-parse --short HEAD)"
 START=$(date +%s)
 for DD in $D; do   # one dataset at a time, all cores each
   [ -f $DATA/$DD/$DD.index_vitemb_kmeans512.json ] && continue
-  singularity exec --bind /scratch/yw8866 --overlay "$OVERLAY":ro "$SIF" /bin/bash -c \
+  singularity exec --bind $MMGEN_ROOT --overlay "$OVERLAY":ro "$SIF" /bin/bash -c \
     "source /ext3/env.sh && conda activate py310 && OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK python $REPO/macrec/data/kmeans_dataset.py --dataset $DD --data_root $DATA"
   echo "$DD done after $(( $(date +%s) - START )) s"
 done

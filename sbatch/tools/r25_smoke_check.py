@@ -4,10 +4,11 @@
             beta2 (actual optimizer betas), T5 sizes, selection + EMA options.
   r22 runs: smoke.json ok and learning rate = the suffix's.
 Writes nothing; exit 1 when anything is off. Usage: python r25_smoke_check.py <D> r25|r22 VAR"""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 
 
 def main():

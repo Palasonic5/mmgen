@@ -12,12 +12,13 @@
               learning rate may differ, 5e-4 -> the suffix's lr -> geo/gate/<D>/r22_config_diff.json runs.<NAME> (what run_r22_train.sh
               checks; NAME r24_ for _lr2e3, r25_ otherwise). Dry runs of both made by r25_gate.sbatch in geo/gate/r25_dryrun.
 Usage: python r25_config_diff.py <D> --r25 sel cos100 ... --r22 E9k4_lr1e3 ..."""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
 from r24_config_diff import ALWAYS, LR, classify
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 DRY = f"{RUNS}/geo/gate/r25_dryrun"
 OK = {"Mref": set(), "sel": set(), "cos100": {"resolved_args.epochs", "training_args.num_train_epochs"},
       "wu05": {"resolved_args.warmup_ratio", "training_args.warmup_ratio"},

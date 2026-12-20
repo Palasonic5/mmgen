@@ -14,24 +14,26 @@
 #SBATCH --time=01:30:00
 #SBATCH --gres=gpu:1
 #SBATCH --job-name=mmgen_r21_gate
-#SBATCH --output=/scratch/yw8866/mmgen_runs/logs/%x_%j.out
+#SBATCH --output=/scratch/%u/mmgen_runs/logs/%x_%j.out
 
 set -euo pipefail
 module purge
-REPO=/scratch/yw8866/mmgen
-RUNS=/scratch/yw8866/mmgen_runs
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen
+RUNS=$MMGEN_ROOT/mmgen_runs
 SIF=/share/apps/images/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif
-OVERLAY=/scratch/yw8866/envs/macrec/overlay-25GB-500K.ext3   # always :ro in jobs
+OVERLAY=$MMGEN_ROOT/envs/macrec/overlay-25GB-500K.ext3   # always :ro in jobs
 export WANDB_MODE=offline WANDB_DIR=$RUNS/wandb             # dry runs never train
-export HF_HOME=/scratch/yw8866/hf_cache USE_TF=0 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
-export TMPDIR=/scratch/yw8866/tmp/slurm_$SLURM_JOB_ID; mkdir -p "$TMPDIR"; export TRITON_CACHE_DIR=$TMPDIR/triton
+export HF_HOME=$MMGEN_ROOT/hf_cache USE_TF=0 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
+export TMPDIR=$MMGEN_ROOT/tmp/slurm_$SLURM_JOB_ID; mkdir -p "$TMPDIR"; export TRITON_CACHE_DIR=$TMPDIR/triton
 D=${D:-Arts}; VARS=${VARS:-"G0 A01 A05 B01 B05 C033 C060 G0acc A01acc AC1 AC0"}
 M=$TMPDIR/macrec; mkdir -p $M; cp $REPO/macrec/*.py $M/; cp -r $REPO/macrec/config $M/
 RR=$TMPDIR/run_r21_train.sh; cp $REPO/sbatch/r21/run_r21_train.sh $RR
 T=$TMPDIR/tools; mkdir -p $T; cp $REPO/sbatch/tools/r21_config_diff.py $REPO/sbatch/tools/plugin_config_diff.py $T/
 mkdir -p $RUNS/geo/$D $RUNS/geo/gate/$D
 echo "job $SLURM_JOB_ID on $(hostname) D=$D VARS=$VARS commit $(cd $REPO && git rev-parse --short HEAD)"
-singularity exec --nv --bind /scratch/yw8866 --overlay "$OVERLAY":ro "$SIF" /bin/bash -c "
+singularity exec --nv --bind $MMGEN_ROOT --overlay "$OVERLAY":ro "$SIF" /bin/bash -c "
 set -euo pipefail
 source /ext3/env.sh && conda activate py310
 cd $M

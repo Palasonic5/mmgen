@@ -8,6 +8,7 @@ best.pth (lowest full-SID collision rate, later epoch wins ties; MQL4GRec's trai
 way but the EARLIER epoch wins ties) and final.pth. Official from 2026-10-27: final.pth (last epoch,
 no selection).
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import argparse
 import json
 import os
@@ -55,7 +56,7 @@ def evaluate(model, xt, xi, bs=4096):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--dataset", default="Instruments")
-    p.add_argument("--data_root", default="/scratch/yw8866/mmgen_runs/data")
+    p.add_argument("--data_root", default=_MMGEN_ROOT + "/mmgen_runs/data")
     p.add_argument("--out_dir", required=True)
     p.add_argument("--n_shared", type=int, default=1)
     p.add_argument("--n_modal", type=int, default=2)

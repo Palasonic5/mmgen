@@ -7,6 +7,7 @@ run has saved its first checkpoint, its training_args.bin, model config.json and
 with mfd122_mv's REAL ones. Allowed: run-dir paths and the task mix (tasks). Anything else -> exit 1 (cancel the run).
 Usage: python mfd_mt_real_diff.py <D> [run ...] -> mmgen_runs/mfd/mt_gate/<D>/real_diff.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import ast
 import glob
 import json
@@ -16,7 +17,7 @@ import torch
 
 from plugin_config_diff import diff
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 ALLOWED = {"output_dir", "logging_dir", "run_name", "stats_file", "run_config_file", "tasks"}
 
 

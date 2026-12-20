@@ -11,9 +11,11 @@
 #SBATCH --mem=4GB
 #SBATCH --time=00:20:00
 #SBATCH --job-name=mmgen_p2_stage2
-#SBATCH --output=/scratch/yw8866/mmgen_runs/logs/%x_%j.out
+#SBATCH --output=/scratch/%u/mmgen_runs/logs/%x_%j.out
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; R=/scratch/yw8866/mmgen_runs
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; R=$MMGEN_ROOT/mmgen_runs
 W=$(python3 - <<PY
 import json
 c = {v: json.load(open(f"$R/mfd/Arts/mfd122_mv_geo{v}/seed42/dense_eval/chosen.json"))["overall"] for v in ("P2a", "P2b")}

@@ -10,6 +10,7 @@ its results files); users aligned by dataset index and checked item by item agai
 2,000 resamples of the same users, seed 0, 95% percentile CI. Usage (inside the env, MACREC=<frozen macrec copy>,
 plugin_paired.py next to this file): python mfd_mt_paired.py [D] -> mmgen_runs/mfd/<D>/mt_paired.json
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import os
 import sys
@@ -19,7 +20,7 @@ import torch
 
 import plugin_paired
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 NB = 2000
 
 

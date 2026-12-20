@@ -9,6 +9,7 @@ checkpoint of one dataset (no training). Out: geo/<D>/r24_check.json (replaced o
   4 loss: all weights 1 -> R24ItemMFDT5 loss == ItemMFDT5 loss; weights w -> == sum(w * token CE) / sum(w) (independent recompute)
   5 counts: examples per epoch, P1a sequence examples vs item examples (2 x catalog) vs C (optimizer steps / epoch x 1,024)
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import argparse
 import json
 import os
@@ -23,7 +24,7 @@ from mfd_data import MFDCollator, MVMFDDataset, branch_tensors
 from mfd_eval import load_mfd_model
 from transformers import T5Tokenizer
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 
 
 def main():

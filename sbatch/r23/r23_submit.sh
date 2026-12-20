@@ -7,7 +7,9 @@
 # every job asks for the same GPU type (gpu:h200 on h200_tandon), records host / GPU / driver, and repeats a fixed anchor
 # measurement so jobs can be compared. Usage: [REPORT_AFTER=j1:j2] bash sbatch/r23/r23_submit.sh [datasets]   (log: mmgen_runs/logs/round23_jobs.txt)
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; RUNS=/scratch/yw8866/mmgen_runs
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; RUNS=$MMGEN_ROOT/mmgen_runs
 cd $REPO
 [ -z "$(git status --porcelain -- macrec sbatch/r23)" ] || { echo "commit macrec/ and sbatch/r23 first"; exit 1; }
 COMMIT=$(git rev-parse --short HEAD)
@@ -66,7 +68,7 @@ done
 DEPS=$(IFS=:; echo "${LAST[*]}${REPORT_AFTER:+:$REPORT_AFTER}")   # REPORT_AFTER: profile jobs of chains submitted earlier
 REP=$(sbatch --parsable --dependency=afterany:$DEPS --account=torch_pr_69_general --partition=cs,cpu_short --time=00:30:00 -c 2 --mem=16GB \
   --job-name=mmgen_r23_report --output=$RUNS/logs/%x_%j.out --export=NONE \
-  --wrap="singularity exec --bind /scratch/yw8866 --overlay /scratch/yw8866/envs/macrec/overlay-25GB-500K.ext3:ro \
+  --wrap="singularity exec --bind $MMGEN_ROOT --overlay $MMGEN_ROOT/envs/macrec/overlay-25GB-500K.ext3:ro \
   /share/apps/images/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif bash -c 'source /ext3/env.sh && conda activate py310 && \
   python $REPO/sbatch/tools/r23_report.py'")
 echo "$(date +%F) report $REP (after $DEPS)" | tee -a $LOG

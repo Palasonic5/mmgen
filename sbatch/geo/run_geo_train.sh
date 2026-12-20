@@ -27,8 +27,10 @@
 # Gate before training: geo_check.json all_pass (sanity 1-2) and geo_config_diff.json runs.<run>.ok (sanity 3).
 # DRYRUN=1: the exact command through geo_dryrun.py into mmgen_runs/geo/gate/dryrun/<D>/<run> (no training).
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 source /ext3/env.sh && conda activate py310
-RUNS=/scratch/yw8866/mmgen_runs; REPO=/scratch/yw8866/mmgen; DRYRUN=${DRYRUN:-0}; EPOCHS=200
+RUNS=$MMGEN_ROOT/mmgen_runs; REPO=$MMGEN_ROOT/mmgen; DRYRUN=${DRYRUN:-0}; EPOCHS=200
 IDX=.index_md122_a05_ep500_reassign.json; V1=$RUNS/md/sids/v1/$D/1+2+2
 case $VAR in
   A)   GEOARGS="--geo codebook" ;;

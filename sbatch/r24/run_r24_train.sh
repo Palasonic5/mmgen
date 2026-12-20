@@ -19,8 +19,10 @@
 # -> mmgen_runs/mfd/<D>/r24_<VAR>/seed<S>. Gate: geo/<D>/r24_check.json all_pass (B runs) + geo/gate/<D>/r24_config_diff.json
 #    runs.r24_<VAR>.ok + geo/gate/r24_smoke/<D>/r24_<VAR>/smoke.json ok.
 set -euo pipefail
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 source /ext3/env.sh && conda activate py310
-RUNS=/scratch/yw8866/mmgen_runs; REPO=/scratch/yw8866/mmgen; DRYRUN=${DRYRUN:-0}; SMOKE=${SMOKE:-0}; EPOCHS=400
+RUNS=$MMGEN_ROOT/mmgen_runs; REPO=$MMGEN_ROOT/mmgen; DRYRUN=${DRYRUN:-0}; SMOKE=${SMOKE:-0}; EPOCHS=400
 SID=1+2+2; IDX=.index_md122_a05_ep500_reassign.json
 LR=5e-4; WD=0.01; DROP=0.1; DM=128; DFF=1024; NH=6; NL=4; EXTRA=""; GEOARGS="--geo codebook --item_enc"
 for t in ${VAR//_/ }; do

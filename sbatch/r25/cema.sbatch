@@ -22,18 +22,20 @@
 #SBATCH --time=2:00:00
 #SBATCH --gres=gpu:1
 #SBATCH --job-name=mmgen_cema
-#SBATCH --output=/scratch/yw8866/mmgen_runs/logs/%x_%j.out
+#SBATCH --output=/scratch/%u/mmgen_runs/logs/%x_%j.out
 set -euo pipefail
 module purge
-REPO=/scratch/yw8866/mmgen; RUNS_DIR=/scratch/yw8866/mmgen_runs
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; RUNS_DIR=$MMGEN_ROOT/mmgen_runs
 SIF=/share/apps/images/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif
-OVERLAY=/scratch/yw8866/envs/macrec/overlay-25GB-500K.ext3   # always :ro in jobs
+OVERLAY=$MMGEN_ROOT/envs/macrec/overlay-25GB-500K.ext3   # always :ro in jobs
 SECRETS=$HOME/.config/mmgen/secrets.sh
 if [ -f "$SECRETS" ]; then source "$SECRETS"; fi
 if [ -z "${WANDB_API_KEY:-}" ] && [ ! -f "$HOME/.netrc" ]; then export WANDB_MODE=offline; fi
 export WANDB_PROJECT=mmgen-baselines WANDB_DIR=$RUNS_DIR/wandb
-export HF_HOME=/scratch/yw8866/hf_cache USE_TF=0 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
-export TMPDIR=/scratch/yw8866/tmp/slurm_$SLURM_JOB_ID; mkdir -p "$TMPDIR" $WANDB_DIR; export TRITON_CACHE_DIR=$TMPDIR/triton
+export HF_HOME=$MMGEN_ROOT/hf_cache USE_TF=0 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
+export TMPDIR=$MMGEN_ROOT/tmp/slurm_$SLURM_JOB_ID; mkdir -p "$TMPDIR" $WANDB_DIR; export TRITON_CACHE_DIR=$TMPDIR/triton
 M=$TMPDIR/macrec; mkdir -p $M; cp $REPO/macrec/*.py $M/; cp -r $REPO/macrec/config $M/
 RB=$TMPDIR/run_baseline.sh; cp $REPO/sbatch/baselines/run_baseline.sh $RB
 LOGD=$RUNS_DIR/logs/cema_$SLURM_JOB_ID; mkdir -p $LOGD
@@ -46,7 +48,7 @@ nm() { echo "$1${TAG:+_$TAG}"; }
 : "${MODE:?}"
 echo "job $SLURM_JOB_ID on $(hostname) MODE=$MODE commit $(cd $REPO && git rev-parse --short HEAD)"
 nvidia-smi --query-gpu=name,utilization.gpu,memory.used --format=csv,noheader,nounits -l 10 > $LOGD/gpu_util.csv &
-run() { singularity exec --nv --bind /scratch/yw8866 --overlay "$OVERLAY":ro "$SIF" /bin/bash -c "$1"; }
+run() { singularity exec --nv --bind $MMGEN_ROOT --overlay "$OVERLAY":ro "$SIF" /bin/bash -c "$1"; }
 START=$(date +%s); PIDS=(); FAIL=0
 case $MODE in
   gate)

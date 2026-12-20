@@ -10,13 +10,14 @@ Allowed per VAR token (docs/MFD_REPORT.md §24):
   Which model was built (codebook init installed / item-level encoder) is checked on the 5-step smoke run by r24_gate.sbatch.
 Always allowed: run paths, volatile fields, resolved_args.base_model (path). Anything else is UNINTENDED -> not ok.
 Usage: python r24_config_diff.py <D> VAR [VAR ...] -> geo/gate/<D>/r24_config_diff.json (merged)"""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import sys
 
 from plugin_config_diff import diff
 from r21_config_diff import PATHS, VOLATILE, comparable
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 LR = {"resolved_args.learning_rate", "training_args.learning_rate"}
 OK = {"lr3e4": LR, "lr1e3": LR, "lr2e3": LR, "lr3e3": LR, "lr4e3": LR, "wd01": {"resolved_args.weight_decay", "training_args.weight_decay"},
       "gn5": {"training_args.max_grad_norm"}, "do02": {"model_config.dropout_rate"}, "do03": {"model_config.dropout_rate"},

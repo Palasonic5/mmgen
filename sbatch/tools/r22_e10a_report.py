@@ -10,13 +10,14 @@
 Bootstrap: 2,000 resamples of users, seed 0, aligned by dataset index (plain K_f = 50 ranks from r21_eval/ranks.pt).
 Out: geo/r22_e10a.json + printed tables.  Usage: python r22_e10a_report.py
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import os
 
 import numpy as np
 import torch
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 IDX = ".index_md122_a05_ep500_reassign.json"
 DS = ("Arts", "Instruments", "Games")
 SEEDS = (42, 43, 44)

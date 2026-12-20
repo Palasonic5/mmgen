@@ -9,6 +9,7 @@ STUCK (running, but no log growth for 30 min), TIME (>= 85% of the time limit us
 cluster may cancel after 2 h), NEVER (dependency can never be met), SPEED (first epochs of a training: hours / epoch),
 RESUME-TEST (interrupted = uninterrupted on the job's GPU, resume_test.py). A training part that stopped cleanly counts as DONE (one part).
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
@@ -17,7 +18,7 @@ import subprocess
 import sys
 import time
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 ST, LOG = f"{R}/logs/syngr_watch_state.json", f"{R}/logs/syngr_watch.log"
 NAMES = {"mmgen_syngr", "mmgen_syngr_eval", "mmgen_syngr_stage", "mmgen_syngr_next"}
 T3 = {"26994964": ("Arts", "mdmfd_cfast", "r26"), "26994966": ("Instruments", "mdmfd_cfast", "r26"), "26994968": ("Games", "mdmfd_cfast", "r26")}

@@ -10,6 +10,7 @@ Step 2: each task-mix dry run vs mfd122_mv's dry run (resolved args, TrainingArg
 Usage: python mfd_mt_config_diff.py <D> [run ...]  -> mmgen_runs/mfd/mt_gate/<D>/config_diff.json (runs merged with
 the ones already recorded there)
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import ast
 import json
 import sys
@@ -18,7 +19,7 @@ import torch
 
 from plugin_config_diff import diff, flat
 
-RUNS = "/scratch/yw8866/mmgen_runs"
+RUNS = _MMGEN_ROOT + "/mmgen_runs"
 PATHS = {"output_dir", "logging_dir", "run_name", "stats_file", "run_config_file"}
 TASK_MIX = {"tasks", "soft_prompts", "train_examples_per_task", "train_examples_per_epoch"}
 VOLATILE = {"_n_gpu", "local_rank", "deepspeed_plugin", "accelerator_config", "hub_token", "push_to_hub_token",

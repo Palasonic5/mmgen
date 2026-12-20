@@ -6,7 +6,9 @@
 #    peak lr too if it is above 2e-3; final baseline comparison)
 #  3 STAGE ab (24545165) replaced by one that also waits for the runs of 2 (it stops if any result is missing)
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; RUNS=/scratch/yw8866/mmgen_runs; L=$RUNS/logs/round24_jobs.txt; cd $REPO
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; RUNS=$MMGEN_ROOT/mmgen_runs; L=$RUNS/logs/round24_jobs.txt; cd $REPO
 [ -z "$(git status --porcelain -- macrec sbatch)" ] || { echo "commit macrec/ and sbatch/ first"; exit 1; }
 K=--kill-on-invalid-dep=yes
 echo "=== $(date +%F) round 24 wave 3, commit $(git rev-parse --short HEAD)" | tee -a $L

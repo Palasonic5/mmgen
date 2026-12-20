@@ -10,6 +10,7 @@ Per dataset and tokenizer:
                 md/<D>/tok/a05_122/diagnostics_md122_a05_ep500_reassign.json (same definition, final.pth = the v1 checkpoint)
   AMI           adjusted mutual information of the first-level code with TIGER-text's and TIGER-image's first-level codes
 -> mmgen_runs/e_attn/diagnostics.json + printed table. Usage: EATTN_CI=<cross_index dir> python eattn_diag.py Arts Instruments Games"""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import os
 import sys
@@ -19,11 +20,11 @@ import torch
 import torch.nn.functional as F
 from sklearn.metrics import adjusted_mutual_info_score as ami
 
-sys.path.insert(0, os.environ.get("EATTN_CI", "/scratch/yw8866/mmgen/macrec/cross_index"))
+sys.path.insert(0, os.environ.get("EATTN_CI", _MMGEN_ROOT + "/mmgen/macrec/cross_index"))
 from models.rqvae import RQVAE  # noqa: E402
 from main_eattn import build  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 DATA = f"{R}/data"
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 TOKS = {  # name: (index tag, checkpoint or None, input file suffix or None, kind)

@@ -5,7 +5,9 @@
 #   -> packs seed 42 (lr5e4 | lr1e3, 3 datasets each) -> one evaluation per job (valid + test) -> eattn_stage.sbatch STAGE=select
 #   (lr on pooled seed-42 validation; seeds 43 / 44 iff it beats TIGER-text there) -> STAGE=final.
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; L=/scratch/yw8866/mmgen_runs/logs/round25_jobs.txt; cd $REPO
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; L=$MMGEN_ROOT/mmgen_runs/logs/round25_jobs.txt; cd $REPO
 sub() { sbatch --parsable "$@"; }
 # TOK_D=<datasets> skips the (passed) tokenizer gate and retrains only those datasets (2026-12-15: Instruments NaN in 26702013)
 if [ -n "${TOK_D:-}" ]; then TG=skipped; TT=$(sub --export=ALL,MODE=train,D="$TOK_D" sbatch/eattn/eattn_tok.sbatch)

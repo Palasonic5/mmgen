@@ -13,13 +13,16 @@
 #SBATCH --mem=4GB
 #SBATCH --time=00:15:00
 #SBATCH --job-name=mmgen_syngr_next
-#SBATCH --output=/scratch/yw8866/mmgen_runs/logs/%x_%j.out
+#SBATCH --output=/scratch/%u/mmgen_runs/logs/%x_%j.out
 set -euo pipefail
-cd /scratch/yw8866/mmgen
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+cd $MMGEN_ROOT/mmgen
 : "${R:?}" "${PART:?}"
 R=$R PART=$PART python3 - <<'PY'
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob, json, os, subprocess, sys, time
-RUNS, REPO = "/scratch/yw8866/mmgen_runs", "/scratch/yw8866/mmgen"
+RUNS, REPO = _MMGEN_ROOT + "/mmgen_runs", _MMGEN_ROOT + "/mmgen"
 R, PART = os.environ["R"], int(os.environ["PART"])
 D, S, ST, TV = R.split(":")
 RUN, d = ST + TV, f"{RUNS}/syngr/{D}/{ST}{TV}/seed{S}"

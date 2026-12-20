@@ -13,12 +13,15 @@
 #SBATCH --mem=4GB
 #SBATCH --time=00:20:00
 #SBATCH --job-name=mmgen_r22_e9xstage
-#SBATCH --output=/scratch/yw8866/mmgen_runs/logs/%x_%j.out
+#SBATCH --output=/scratch/%u/mmgen_runs/logs/%x_%j.out
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; RUNS=/scratch/yw8866/mmgen_runs; L=$RUNS/logs/round22_jobs.txt
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; RUNS=$MMGEN_ROOT/mmgen_runs; L=$RUNS/logs/round22_jobs.txt
 HOLDS=$(python3 - <<'E'
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
-R = "/scratch/yw8866/mmgen_runs/mfd/Arts"
+R = _MMGEN_ROOT + "/mmgen_runs/mfd/Arts"
 out, ok = {}, True
 for S in (43, 44):
     v = json.load(open(f"{R}/r22_E9k4/seed{S}/r21_eval/eval.json"))["valid"]["plain"]["hr10"]
@@ -27,7 +30,7 @@ for S in (43, 44):
     ok &= v > a
 out["rule"] = "E9k4 valid HR@10 > A01 valid HR@10 on both Arts seeds 43 and 44 (validation only)"
 out["holds"] = bool(ok)
-json.dump(out, open("/scratch/yw8866/mmgen_runs/geo/r22_e9x_stage.json", "w"), indent=1)
+json.dump(out, open(_MMGEN_ROOT + "/mmgen_runs/geo/r22_e9x_stage.json", "w"), indent=1)
 print(json.dumps(out))
 E
 )

@@ -11,6 +11,7 @@ Usage: python plugin_paired.py [D:B ...]  (run inside the env with MACREC=<macre
 REF=<B> pairs against run B of the same dataset instead of C (e.g. REF=plug122 Instruments:plug122s for shared-f
 vs main) -> mmgen_runs/plugin/paired_vs_<B>.json; the key names ("C", "C_best_single_valid") then mean that run.
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import json
 import os
 import sys
@@ -18,11 +19,11 @@ from collections import defaultdict
 
 import numpy as np
 
-sys.path.insert(0, os.environ.get("MACREC", "/scratch/yw8866/mmgen/macrec"))
+sys.path.insert(0, os.environ.get("MACREC", _MMGEN_ROOT + "/mmgen/macrec"))
 from ensemble import get_sort_results, get_topk_results_ensemble  # noqa: E402
 from evaluate import get_metrics_results, get_topk_results  # noqa: E402
 
-RD = "/scratch/yw8866/mmgen_runs"
+RD = _MMGEN_ROOT + "/mmgen_runs"
 IDX = {"mql": (".index_lemb_mql.json", ".index_vitemb_mql.json")}
 METRICS = ["hit@1", "hit@5", "hit@10", "ndcg@5", "ndcg@10"]
 NB = 2000

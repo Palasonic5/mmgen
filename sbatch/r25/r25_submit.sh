@@ -7,7 +7,9 @@
 #           priority 2 (--nice 100): T2 (cos100, cos100_wu05, bs2048_lr3e3, b2098) and T3 (dm256_lr1e3, l6_lr1e3) on all datasets
 # The E1 / T screens and the combination / seed stages are chained separately (tools/r25_report.py; sbatch/r25/r25_stage.sbatch).
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; RUNS=/scratch/yw8866/mmgen_runs; L=$RUNS/logs/round25_jobs.txt; cd $REPO
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; RUNS=$MMGEN_ROOT/mmgen_runs; L=$RUNS/logs/round25_jobs.txt; cd $REPO
 [ -z "$(git status --porcelain -- macrec sbatch)" ] || { echo "commit macrec/ and sbatch/ first"; exit 1; }
 K=--kill-on-invalid-dep=yes
 echo "=== $(date +%F) round 25 submit, commit $(git rev-parse --short HEAD)" | tee -a $L

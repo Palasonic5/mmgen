@@ -3,6 +3,7 @@ first-level SID codes of E and those of A (text TIGER) and B (image TIGER), over
 A vs B is printed as the reference for two unrelated tokenizers on the same items.
 Run inside the container (needs sklearn). Usage: python ami_first_level.py --dataset Instruments
 Writes <runs>/baselines/<D>/tok/ami_first_level.json."""
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import argparse
 import itertools
 import json
@@ -12,8 +13,8 @@ from sklearn.metrics import adjusted_mutual_info_score
 
 p = argparse.ArgumentParser()
 p.add_argument("--dataset", required=True)
-p.add_argument("--data_root", default="/scratch/yw8866/mmgen_runs/data")
-p.add_argument("--out_root", default="/scratch/yw8866/mmgen_runs/baselines")
+p.add_argument("--data_root", default=_MMGEN_ROOT + "/mmgen_runs/data")
+p.add_argument("--out_root", default=_MMGEN_ROOT + "/mmgen_runs/baselines")
 a = p.parse_args()
 D = a.dataset
 # E_norm = the official rescaled E-norm (fnormj: joint length = A's mean text norm); E_norm_x53 = the

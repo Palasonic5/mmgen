@@ -13,6 +13,7 @@ The f space is the run's own SID set (E1: the 1+3+3 index; f codes are not compa
 --stage NAME PREFIX [PREFIX ..]: write the variants (matching PREFIX) whose Arts seed-42 valid HR@10 beats A01's to
 geo/r22_<NAME>_stage.txt. Out: geo/r22_runs.json + printed tables.  Usage: python r22_runs_report.py [--stage e89 E8 E9] [PREFIX ..]
 """
+import os as _os; _MMGEN_ROOT = _os.environ.get("MMGEN_ROOT", f"/scratch/{_os.environ.get('USER', '')}")
 import glob
 import json
 import os
@@ -25,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plugin_paired import paired  # noqa: E402
 from round20_collect import c_lists_seed, rank_of  # noqa: E402
 
-R = "/scratch/yw8866/mmgen_runs"
+R = _MMGEN_ROOT + "/mmgen_runs"
 IDX = {"1+2+2": ".index_md122_a05_ep500_reassign.json", "1+3+3": ".index_md133_a06_ep500_reassign.json"}
 KEYS = ("hr1", "hr5", "hr10", "ndcg5", "ndcg10")
 _cache = {}

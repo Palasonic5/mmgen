@@ -4,7 +4,9 @@
 # Arts + Instruments): gates -> one pack -> evals + fdumps -> the same STAGE a1. Cancels the dependents FIRST: STAGE a1 depends
 # afterany on the evals, so cancelling the evals first would start it on missing results.
 set -euo pipefail
-REPO=/scratch/yw8866/mmgen; RUNS=/scratch/yw8866/mmgen_runs; L=$RUNS/logs/round24_jobs.txt
+[ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
+export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
+REPO=$MMGEN_ROOT/mmgen; RUNS=$MMGEN_ROOT/mmgen_runs; L=$RUNS/logs/round24_jobs.txt
 cd $REPO
 [ -z "$(git status --porcelain -- macrec sbatch)" ] || { echo "commit macrec/ and sbatch/ first"; exit 1; }
 quiet() { "$@" 2> >(grep -v _add_delay >&2); }

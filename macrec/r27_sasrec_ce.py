@@ -25,22 +25,27 @@ def seed_all(seed: int):
     torch.cuda.manual_seed_all(seed)
 
 
-def load_inter(path: str, max_len: int):
-    seqs, tgts = [], []
-    with open(path) as f:
-        header = f.readline()
-        assert "item_id_list" in header, header
-        for line in f:
-            parts = line.rstrip("\n").split("\t")
-            if len(parts) < 3:
-                continue
-            hist = [int(x) for x in parts[1].split()]
-            tgt = int(parts[2])
-            if len(hist) > max_len:
-                hist = hist[-max_len:]
-            seqs.append(hist)
-            tgts.append(tgt)
-    return seqs, tgts
+def load_splits_from_json(path: str, max_len: int):
+    """Exact leave-one-out splits matching macrec/data.py SeqRecDataset on <D>.inter.json."""
+    raw = json.load(open(path))
+    tr_s, tr_t, va_s, va_t, te_s, te_t = [], [], [], [], [], []
+    n_items = 0
+    for uid in sorted(raw.keys(), key=lambda x: int(x)):
+        items = [int(i) for i in raw[uid]]
+        if not items:
+            continue
+        n_items = max(n_items, max(items) + 1)
+        if len(items) >= 3:
+            # Train: all prefixes of items[:-2] (target = items[k] for k=1..len-3)
+            train_seq = items[:-2]
+            for k in range(1, len(train_seq)):
+                tr_s.append(train_seq[:k][-max_len:])
+                tr_t.append(train_seq[k])
+            va_s.append(items[:-2][-max_len:])
+            va_t.append(items[-2])
+            te_s.append(items[:-1][-max_len:])
+            te_t.append(items[-1])
+    return n_items, (tr_s, tr_t), (va_s, va_t), (te_s, te_t)
 
 
 class SeqDS(Dataset):
@@ -132,12 +137,10 @@ def run_one(args, dataset: str, seed: int):
     seed_all(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ddir = os.path.join(args.data_path, dataset)
-    with open(os.path.join(ddir, f"{dataset}.item2id")) as f:
-        n_items = sum(1 for line in f if line.strip())
-
-    tr_s, tr_t = load_inter(os.path.join(ddir, f"{dataset}.train.inter"), args.max_len)
-    va_s, va_t = load_inter(os.path.join(ddir, f"{dataset}.valid.inter"), args.max_len)
-    te_s, te_t = load_inter(os.path.join(ddir, f"{dataset}.test.inter"), args.max_len)
+    n_items, (tr_s, tr_t), (va_s, va_t), (te_s, te_t) = load_splits_from_json(
+        os.path.join(ddir, f"{dataset}.inter.json"), args.max_len
+    )
+    print(f"[SASRec-CE] {dataset}: items={n_items} train={len(tr_t)} valid={len(va_t)} test={len(te_t)}", flush=True)
 
     tr_loader = DataLoader(SeqDS(tr_s, tr_t, args.max_len), batch_size=args.batch_size, shuffle=True, num_workers=2, pin_memory=True)
     va_loader = DataLoader(SeqDS(va_s, va_t, args.max_len), batch_size=512, shuffle=False, num_workers=2, pin_memory=True)

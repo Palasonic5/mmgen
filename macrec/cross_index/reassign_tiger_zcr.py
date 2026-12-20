@@ -92,12 +92,15 @@ def main():
                     placed = True
                     break
             if not placed:
-                # Rare fallback if all K slots under prefix are occupied: search level L-2 then L-1
+                # Fallback when all K slots under prefix are full (e.g. Games 25.1% identical banner images):
+                # search all K choices at level L-2 (ordered by distance), picking nearest free slot at L-1
                 best_pair = None
                 best_cost = float("inf")
-                for c2 in np.argsort(dists[item, L - 2])[:32]:
+                c2_order = np.argsort(dists[item, L - 2])
+                c3_order = np.argsort(dists[item, L - 1])
+                for c2 in c2_order:
                     p2 = tup[:-2] + (int(c2),)
-                    for c3 in np.argsort(dists[item, L - 1])[:32]:
+                    for c3 in c3_order:
                         cand = p2 + (int(c3),)
                         if cand not in used:
                             cost = float(dists[item, L - 2, c2] + dists[item, L - 1, c3])
@@ -105,6 +108,8 @@ def main():
                                 best_cost = cost
                                 best_pair = cand
                             break
+                    if best_pair is not None and float(dists[item, L - 2, c2]) >= best_cost:
+                        break
                 assert best_pair is not None, f"Failed to place item {item}"
                 used.add(best_pair)
                 reassigned[item] = np.array(best_pair, dtype=int)

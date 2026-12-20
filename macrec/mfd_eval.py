@@ -59,6 +59,9 @@ def load_mfd_model(path):
     if cfg.get("dense_head"):
         from dense_head import DenseItemMFDT5
         return DenseItemMFDT5.from_pretrained(path)
+    if cfg.get("r27_lss") or cfg.get("r27_mgate"):
+        from r27_mfd_v2 import LSSItemMFDT5
+        return LSSItemMFDT5.from_pretrained(path)
     if json.load(open(os.path.join(path, "config.json"))).get("struct_mode"):
         from enc_struct import ItemMFDT5
         return ItemMFDT5.from_pretrained(path)

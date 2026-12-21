@@ -4905,7 +4905,7 @@ Reference = the existing run `syngr/Instruments/paper447/seed42`. Each variant c
 
 | run | change | run dir | status |
 |---|---|---|---|
-| 1 | transformers 4.45.0 (`envs/syngr_tf445` on PYTHONPATH; shared overlay read-only) | `paper445` | blocked: our wrapper passes `training_step` a third argument that exists only from 4.46 on, so 4.45 stops at the first step (`takes 3 positional arguments but 4 were given`, CPU check 27417686); needs a change in the wrapper, waiting for the user's OK |
+| 1 | transformers 4.45.0 (`envs/syngr_tf445` on PYTHONPATH; shared overlay read-only) | `paper445` | queued: 27420952. Needed a two-line change in our wrapper (user OK): `training_step` passes `num_items_in_batch` on only when it is set, because 4.45 has no such argument (crash shown by CPU check 27417686). No SynGR file changed; for 4.47 the call is equivalent (None is its default), CPU comparison old vs new wrapper running (27418622–29, result to be added) |
 | 2 | `--alpha 0` (masking and unimodal views stay, incl. their cross-entropy) | `papera0447` | queued: 27417870 |
 
 Evaluation: `sbatch/syngr/syngr_var_stage.sbatch` + `sbatch/tools/syngr_var.py`, both checkpoint rules (ours = best validation HR@10 over the snapshots every 2 epochs; own = lowest validation loss), paired test

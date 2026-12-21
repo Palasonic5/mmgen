@@ -208,7 +208,7 @@ class WrappedTrainer(_Trainer):
         and update count are untouched. Only the dropout draws differ. Checked by split_test.py."""
         n = inputs["input_ids"].shape[0]
         if SPLIT <= 1 or n < SPLIT:
-            return super().training_step(model, inputs, num_items_in_batch)
+            return super().training_step(model, inputs, *(() if num_items_in_batch is None else (num_items_in_batch,)))
         size, total = -(-n // SPLIT), 0.0
         lens = (inputs["labels"] != -100).sum(1)
         assert bool((lens == lens[0]).all()), "labels of different lengths: chunk weights would not be exact"
@@ -216,7 +216,7 @@ class WrappedTrainer(_Trainer):
             for i in range(0, n, size):
                 sub = {k: (v[i:i + size] if torch.is_tensor(v) and v.shape[:1] == (n,) else v) for k, v in inputs.items()}
                 self._w = sub["input_ids"].shape[0] / n
-                total = total + super().training_step(model, sub, num_items_in_batch)
+                total = total + super().training_step(model, sub, *(() if num_items_in_batch is None else (num_items_in_batch,)))
         finally:
             self._w = None
         return total

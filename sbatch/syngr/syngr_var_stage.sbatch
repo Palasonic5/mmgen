@@ -31,10 +31,10 @@ for t in p["todo"]:
 cur, n = [], 0
 for t in new + [None]:
     w = 0 if t is None else 1 + ("+" in t[3])
-    if cur and (t is None or n + w > 4):
+    if cur and (t is None or n + w > {"Arts": 3, "Instruments": 4, "Games": 2}[os.environ["VAR_D"]]):      # < 2 h per job
         ev = " ".join(":".join(map(str, x)) for x in cur)
         e = {k: v for k, v in os.environ.items() if not k.startswith(("SLURM_", "SBATCH_"))}
-        j = subprocess.run(["sbatch", "--parsable", "--export=ALL", f"{REPO}/sbatch/syngr/syngr_eval.sbatch"], env={**e, "EVALS": ev}, capture_output=True, text=True, check=True).stdout.strip()
+        j = subprocess.run(["sbatch", "--parsable", f"--nice={os.environ.get('EVAL_NICE', '0')}", "--export=ALL", f"{REPO}/sbatch/syngr/syngr_eval.sbatch"], env={**e, "EVALS": ev}, capture_output=True, text=True, check=True).stdout.strip()
         for x in cur:
             d = f"{x[2]}/seed{x[1]}/eval"; os.makedirs(d, exist_ok=True); open(f"{d}/inflight_{j}", "w").write(x[3])
         wait.add(j); cur, n = [], 0

@@ -2,6 +2,7 @@
 # Round 26 T1: SynGR evaluation chaining (CPU). Each round: tools/syngr_report.py plan SEEDS -> submit syngr_eval.sbatch jobs for every
 # missing evaluation (own rule valid + test; snapshot validations; then the HR-rule snapshot's test) -> resubmit itself after them
 # (afterany; ROUND <= 8). Nothing missing and every run trained -> syngr_report.py report SEEDS (-> geo/r26_syngr.json).
+# EVAL_NICE (default 700): the evaluations queue behind ablation + round 27 trainings (user priority, 2026-12-21); own-rule jobs 50 ahead of the rest.
 # SEEDS: "+"-separated (no commas in --export values), e.g. 42 or 42+43+44. Job IDs -> logs/round26_jobs.txt.
 #SBATCH --account=torch_pr_69_general
 #SBATCH --partition=cs,cpu_short
@@ -18,7 +19,7 @@ SIF=/share/apps/images/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif
 OVERLAY=/scratch/yw8866/envs/macrec/overlay-25GB-500K.ext3
 export TMPDIR=/scratch/yw8866/tmp/slurm_$SLURM_JOB_ID; mkdir -p "$TMPDIR"
 T=$TMPDIR/tools; mkdir -p $T; cp $REPO/sbatch/tools/*.py $T/
-SEEDS=${SEEDS:-42}; ROUND=${ROUND:-1}; RUN=${RUN:-code447}   # RUN = <SETTING><TFV> (syngr_run.sh)
+SEEDS=${SEEDS:-42}; ROUND=${ROUND:-1}; RUN=${RUN:-code447}; export EVAL_NICE=${EVAL_NICE:-700}   # RUN = <SETTING><TFV> (syngr_run.sh)
 tool() { singularity exec --bind /scratch/yw8866 --overlay "$OVERLAY":ro "$SIF" /bin/bash -c "
 source /ext3/env.sh && conda activate py310 && cd $T && TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 python -u syngr_report.py $*"; }
 tool plan $SEEDS $RUN
@@ -46,7 +47,7 @@ for D in ("Arts", "Instruments", "Games"):
         if t is None or (cur and n + w(t) > CH[D]):
             if cur:
                 ev = " ".join(f"{d}:{s}:{o}:{sp}" for d, s, o, sp in cur)
-                j = subprocess.run(["sbatch", "--parsable", f"--export=ALL,EVALS={ev}", f"{REPO}/sbatch/syngr/syngr_eval.sbatch"],
+                j = subprocess.run(["sbatch", "--parsable", f"--nice={max(0, int(os.environ['EVAL_NICE']) - (50 if '+' in ev else 0))}", f"--export=ALL,EVALS={ev}", f"{REPO}/sbatch/syngr/syngr_eval.sbatch"],
                                    capture_output=True, text=True, check=True).stdout.strip()
                 ids.append(j); mark(cur, j)
             cur, n = [], 0

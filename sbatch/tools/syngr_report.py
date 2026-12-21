@@ -7,6 +7,8 @@
   report <seeds>  -> geo/r26_syngr_<run>.json + a printed table: valid / test HR@1/5/10, NDCG@5/10 for both rules, curves, paired differences
                      vs MD-MFD (F) and MQL4GRec (C), per dataset and pooled (stratified bootstrap, r22_e10_report.strat_boot; over seeds:
                      per-user difference averaged first), and the T2 gate (pooled validation HR@10, our rule, seed 42: SynGR - F >= 0.001).
+Our rule uses a coarse schedule (user, 2026-12-21): every 4th epoch from epoch 40, same for every dataset and run; SynGR's own rule (lowest
+validation loss) is the primary number, our rule a cross-check.
 Ranks come from the saved beam outputs merged with the MQL4GRec rule (r24_baselines.ranks, checked against the results file).
 """
 import glob
@@ -44,10 +46,16 @@ def hr10(d, sp):
     return j.get("mean_results", j)["hit@10"]
 
 
+SNAP_START, SNAP_STEP = 40, 4
+
+
 def snaps(D, S):
+    """snapshots on the coarse schedule only"""
     out = {}
     for p in sorted(glob.glob(f"{rd(D, S)}/snaps/ep*/seed{S}")):
-        out[int(re.search(r"ep(\d+)", p).group(1))] = p
+        e = int(re.search(r"ep(\d+)", p).group(1))
+        if e >= SNAP_START and (e - SNAP_START) % SNAP_STEP == 0:
+            out[e] = p
     return out
 
 

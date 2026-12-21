@@ -4906,6 +4906,11 @@ So the command shipped for those months did not train SynGR's method. Commit `60
 **For the write-up.** Supported: SynGR's published numbers use six-domain pre-training and a nine-domain tokenizer, ours use target data only, so the two are not directly comparable. Not supported by this step: that the
 published numbers are wrong or were selected on test.
 
+**Checkpoint rules and evaluation schedule (user, 2026-12-21; all datasets, both SynGR settings, and the Instruments ablation runs).** Primary SynGR number = SynGR's own rule (lowest validation loss).
+Cross-check = our rule (best validation HR@10), on every 4th epoch from epoch 40: 24 / 18 / 40 checkpoints for Arts / Instruments / Games in the paper setting instead of 66 / 55 / 98 (every 2nd epoch). The three
+Arts snapshots already evaluated (epochs 2–6) are outside this schedule and not used. The schedule is fixed in `sbatch/tools/syngr_report.py` (`SNAP_START`, `SNAP_STEP`). The T2 gate uses our rule on this schedule.
+GPU order (user): Instruments ablation runs > Arts + Games ablation runs > round 27 > other SynGR evaluations > MACRec+EMA tests; set with `sbatch --nice` at submission (`EVAL_NICE` in the stage scripts).
+
 ### 26.6 Round 26: SynGR ablation (two single-change runs; seed 42, paper setting; Instruments, then also Arts + Games) — running
 
 Name of this job set (user, 2026-12-20): **"Round 26: SynGR ablation"** (earlier called round 26b, Step 2).
@@ -4920,8 +4925,8 @@ Reference = the existing run `syngr/Instruments/paper447/seed42`. Each variant c
 | 1 | transformers 4.45.0 (`envs/syngr_tf445` on PYTHONPATH; shared overlay read-only) | `paper445` | queued: 27420952. Needed a two-line change in our wrapper (user OK): `training_step` passes `num_items_in_batch` on only when it is set, because 4.45 has no such argument (crash shown by CPU check 27417686). No SynGR file changed; for 4.47 the call is equivalent (None is its default), CPU comparison (101 users, 46 steps): old vs new wrapper on 4.47 identical (weight difference 0); on 4.45 the new wrapper = the older one without the call (difference 0). On 4.45 a resume after an interruption is close but not exact (loss difference 5e-4), so the run should finish in one part (24 h limit) |
 | 2 | `--alpha 0` (masking and unimodal views stay, incl. their cross-entropy) | `papera0447` | queued: 27417870 |
 
-Evaluation: `sbatch/syngr/syngr_var_stage.sbatch` + `sbatch/tools/syngr_var.py`, both checkpoint rules (ours = best validation HR@10 over the snapshots every 2 epochs; own = lowest validation loss), paired test
-differences vs the existing run, MQL4GRec and MD-MFD (seed 42). The existing run has only its own-rule result so far; its 55 snapshot validations are part of the queued sweep (27406575–87, 27406590).
+Evaluation: `sbatch/syngr/syngr_var_stage.sbatch` + `sbatch/tools/syngr_var.py`, both checkpoint rules (own = lowest validation loss, the primary number; ours = best validation HR@10 over every 4th epoch from epoch 40, a cross-check), paired test
+differences vs the existing run, MQL4GRec and MD-MFD (seed 42). The existing run has only its own-rule result so far; its 18 snapshot validations are part of the trimmed sweep (stage 27485817 → 27485820).
 The report tool reproduces the known own-rule contrast (existing − MQL4GRec HR@10 -0.0054 [-0.0085, -0.0023]).
 
 **Arts and Games added (user, 2026-12-21)**, same two changes, seed 42, one run per GPU:

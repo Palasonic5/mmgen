@@ -58,7 +58,7 @@ for D in ("Arts", "Instruments", "Games"):
         mine = [x for x in mine if "+" in x[2]] + [x for x in mine if "+" not in x[2]]
     for i in range(0, len(mine), ch):
         ev = " ".join(f"{d}:{B}:{o}:{s}" for d, o, s in mine[i:i + ch])
-        j = subprocess.run(["sbatch", "--parsable", f"--export=ALL,MODE=eval,EVALS={ev}", f"{REPO}/sbatch/r25/cema.sbatch"],
+        j = subprocess.run(["sbatch", "--parsable", f"--nice={os.environ.get('EVAL_NICE', '0')}", f"--export=ALL,MODE=eval,EVALS={ev}", f"{REPO}/sbatch/r25/cema.sbatch"],
                            capture_output=True, text=True, check=True).stdout.strip()
         ids.append(j)
 print(" ".join(ids))

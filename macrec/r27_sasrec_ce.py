@@ -1,12 +1,12 @@
 """Round 27 (Audit P0-B): Exact-split Full-Catalog Cross-Entropy SASRec (SASRec-CE).
 
 Closes literature_audit_md_mfd.md High-Risk #3: evaluates a properly trained full-catalog Cross-Entropy
-SASRec on the exact same Amazon 2018 splits (train/valid/test.inter, history <= 20, full ranking over all N
-items, ties broken by item id, identical HR@1/5/10 and NDCG@5/10 to macrec/evaluate.py).
+SASRec on the exact same Amazon 2018 splits (<D>.inter.json, leave-one-out, history <= 20, full ranking
+over all N items, ties broken by item id, identical HR@1/5/10 and NDCG@5/10 to macrec/evaluate.py).
+Uses RIGHT-padding + length-indexed readout so causal attention NEVER encounters all-masked rows.
 """
 import argparse
 import json
-import math
 import os
 import random
 import time
@@ -26,7 +26,6 @@ def seed_all(seed: int):
 
 
 def load_splits_from_json(path: str, max_len: int):
-    """Exact leave-one-out splits matching macrec/data.py SeqRecDataset on <D>.inter.json."""
     raw = json.load(open(path))
     tr_s, tr_t, va_s, va_t, te_s, te_t = [], [], [], [], [], []
     n_items = 0
@@ -36,7 +35,6 @@ def load_splits_from_json(path: str, max_len: int):
             continue
         n_items = max(n_items, max(items) + 1)
         if len(items) >= 3:
-            # Train: all prefixes of items[:-2] (target = items[k] for k=1..len-3)
             train_seq = items[:-2]
             for k in range(1, len(train_seq)):
                 tr_s.append(train_seq[:k][-max_len:])
@@ -59,10 +57,10 @@ class SeqDS(Dataset):
 
     def __getitem__(self, i):
         s = self.seqs[i]
-        # Shift item IDs by +1 so 0 is PAD
-        pad = self.max_len - len(s)
-        x = [0] * pad + [v + 1 for v in s]
-        return torch.tensor(x, dtype=torch.long), torch.tensor(self.tgts[i], dtype=torch.long)
+        L = len(s)
+        # RIGHT-pad with 0 (items shifted by +1); valid positions are 0..L-1 so causal attn is never all-masked
+        x = [v + 1 for v in s] + [0] * (self.max_len - L)
+        return torch.tensor(x, dtype=torch.long), torch.tensor(L - 1, dtype=torch.long), torch.tensor(self.tgts[i], dtype=torch.long)
 
 
 class SASRecCE(nn.Module):
@@ -79,9 +77,11 @@ class SASRecCE(nn.Module):
             d_model=d_model, nhead=n_heads, dim_feedforward=d_model * 4,
             dropout=dropout, activation="gelu", batch_first=True, norm_first=True,
         )
-        self.encoder = nn.TransformerEncoder(enc_layer, num_layers=n_layers)
+        self.encoder = nn.TransformerEncoder(enc_layer, num_layers=n_layers, enable_nested_tensor=False)
         self.final_ln = nn.LayerNorm(d_model)
-        self.register_buffer("causal_mask", torch.triu(torch.ones(max_len, max_len, dtype=torch.bool), diagonal=1))
+        # Float additive causal mask (-inf above diagonal)
+        mask = torch.triu(torch.full((max_len, max_len), float("-inf")), diagonal=1)
+        self.register_buffer("causal_mask", mask)
         self.apply(self._init_weights)
 
     def _init_weights(self, m):
@@ -94,16 +94,15 @@ class SASRecCE(nn.Module):
             if m.bias is not None:
                 nn.init.zeros_(m.bias)
 
-    def forward(self, x):
+    def forward(self, x, last_idx):
         B, L = x.shape
         pos = torch.arange(L, device=x.device).unsqueeze(0).expand(B, L)
         h = self.item_emb(x) + self.pos_emb(pos)
         h = self.emb_drop(self.emb_ln(h))
-        pad_mask = (x == 0)
-        h = self.encoder(h, mask=self.causal_mask[:L, :L], src_key_padding_mask=pad_mask)
-        h = self.final_ln(h[:, -1])                                   # right-aligned last real item
-        # Tied full-catalog projection over items 0..N-1 (indices 1..N in item_emb)
-        logits = F.linear(h, self.item_emb.weight[1:])
+        # With right-padding + causal mask, valid positions 0..last_idx ONLY attend to valid positions <= themselves
+        h = self.encoder(h, mask=self.causal_mask[:L, :L])
+        h_last = self.final_ln(h[torch.arange(B, device=x.device), last_idx])
+        logits = F.linear(h_last, self.item_emb.weight[1:])
         return logits
 
 
@@ -112,14 +111,14 @@ def evaluate(model, loader, device):
     model.eval()
     ranks = []
     tot_loss, n = 0.0, 0
-    for x, y in loader:
-        x, y = x.to(device), y.to(device)
-        logits = model(x)
+    for x, last_idx, y in loader:
+        x, last_idx, y = x.to(device), last_idx.to(device), y.to(device)
+        logits = model(x, last_idx)
+        assert torch.isfinite(logits).all(), "Non-finite logits in evaluate!"
         loss = F.cross_entropy(logits, y, reduction="sum")
         tot_loss += float(loss.item())
         n += len(y)
         ts = logits.gather(1, y[:, None])
-        # Exact tie-breaking by smaller item id (matches macrec/r23_p1aopt.py)
         item_ids = torch.arange(logits.size(1), device=device)[None, :]
         better = (logits > ts) | ((logits == ts) & (item_ids < y[:, None]))
         r = better.sum(dim=1)
@@ -154,10 +153,12 @@ def run_one(args, dataset: str, seed: int):
     t0 = time.time()
     for ep in range(1, args.epochs + 1):
         model.train()
-        for x, y in tr_loader:
-            x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+        for x, last_idx, y in tr_loader:
+            x, last_idx, y = x.to(device, non_blocking=True), last_idx.to(device, non_blocking=True), y.to(device, non_blocking=True)
             opt.zero_grad(set_to_none=True)
-            loss = F.cross_entropy(model(x), y)
+            logits = model(x, last_idx)
+            loss = F.cross_entropy(logits, y)
+            assert torch.isfinite(loss), f"Non-finite loss at ep {ep}"
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()

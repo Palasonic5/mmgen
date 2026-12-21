@@ -4895,3 +4895,19 @@ So the command shipped for those months did not train SynGR's method. Commit `60
 
 **For the write-up.** Supported: SynGR's published numbers use six-domain pre-training and a nine-domain tokenizer, ours use target data only, so the two are not directly comparable. Not supported by this step: that the
 published numbers are wrong or were selected on test.
+
+### 26.6 Round 26b, Step 2: two single-change runs of SynGR (Instruments, seed 42, paper setting) — running
+
+**Transformers version of the existing SynGR runs: 4.47.0, all six** (`transformers_version` in every run's saved config; also in the gate files `syngr/gate/<run>/<D>/smoke.json` and, for the
+Instruments paper run 27067763, `transformers_pin` 447 with an empty PYTHONPATH in `run_cmd.json`).
+
+Reference = the existing run `syngr/Instruments/paper447/seed42`. Each variant changes one thing, by flag / environment only (new launcher `sbatch/syngr/syngr_var.sbatch`: same wrapper, SynGR snapshot and command line):
+
+| run | change | run dir | status |
+|---|---|---|---|
+| 1 | transformers 4.45.0 (`envs/syngr_tf445` on PYTHONPATH; shared overlay read-only) | `paper445` | blocked: our wrapper passes `training_step` a third argument that exists only from 4.46 on, so 4.45 stops at the first step (`takes 3 positional arguments but 4 were given`, CPU check 27417686); needs a change in the wrapper, waiting for the user's OK |
+| 2 | `--alpha 0` (masking and unimodal views stay, incl. their cross-entropy) | `papera0447` | queued: 27417870 |
+
+Evaluation: `sbatch/syngr/syngr_var_stage.sbatch` + `sbatch/tools/syngr_var.py`, both checkpoint rules (ours = best validation HR@10 over the snapshots every 2 epochs; own = lowest validation loss), paired test
+differences vs the existing run, MQL4GRec and MD-MFD (seed 42). The existing run has only its own-rule result so far; its 55 snapshot validations are part of the queued sweep (27406575–87, 27406590).
+The report tool reproduces the known own-rule contrast (existing − MQL4GRec HR@10 -0.0054 [-0.0085, -0.0023]).

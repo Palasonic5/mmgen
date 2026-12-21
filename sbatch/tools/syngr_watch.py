@@ -1,4 +1,4 @@
-"""Round 26 watcher for the SynGR chain + T3 latency jobs (login node, stdlib only, read-only: never submits or cancels).
+"""Rounds 26 + 27 watcher: SynGR chain, SynGR ablation, T3 latency, round 27 (§27) (login node, stdlib only, read-only: never submits or cancels).
 
   python3 syngr_watch.py [--once] [--interval 180]
 Follows every job named mmgen_syngr / mmgen_syngr_eval / mmgen_syngr_stage since 2026-12-18 09:00 (so jobs submitted by the stages are
@@ -19,7 +19,8 @@ import time
 
 R = "/scratch/yw8866/mmgen_runs"
 ST, LOG = f"{R}/logs/syngr_watch_state.json", f"{R}/logs/syngr_watch.log"
-NAMES = {"mmgen_syngr", "mmgen_syngr_eval", "mmgen_syngr_stage", "mmgen_syngr_next"}
+R27 = {"mmgen_r27_tok": "tokenizer", "mmgen_r27_pack": "training pack", "mmgen_r27_eval": "evaluation", "mmgen_r27_report": "report"}
+NAMES = {"mmgen_syngr", "mmgen_syngr_eval", "mmgen_syngr_stage", "mmgen_syngr_next", "mmgen_syngr_varst"} | set(R27)
 T3 = {"26994964": ("Arts", "mdmfd_cfast", "r26"), "26994966": ("Instruments", "mdmfd_cfast", "r26"), "26994968": ("Games", "mdmfd_cfast", "r26")}
 for _m in re.finditer(r"T3 latency joint (\w+) MD-MFD \+ MQL4GRec \+ SynGR(fast)? \S+: (\d+)", open(f"{R}/logs/round26_jobs.txt").read()):   # submitted by the drivers
     T3[_m[3]] = (_m[1], "mdmfd_cfast_syngr" + (_m[2] or ""), "r26_syngr")
@@ -63,6 +64,11 @@ def train_of(j, out):
 def label(j, name, out):
     if j in T3:
         return f"T3 latency {T3[j][2]} {T3[j][0]} {T3[j][1]}"
+    if name in R27:
+        m = re.search(r" ((?:D|RUNS|EVALS)=.*?) commit", out)
+        return f"Round 27 {R27[name]}" + (f" [{m[1]}]" if m else "")
+    if name == "mmgen_syngr_varst":
+        return "SynGR ablation stage"
     if name == "mmgen_syngr":
         t = train_of(j, out)
         return f"SynGR training {t[0]} {t[1]} s{t[2]}" if t else "SynGR training"
@@ -77,6 +83,8 @@ def missing(j, name, out):
     if j in T3:
         D, tag, root = T3[j]
         return [f for dt in ("fp32", "fp16") for f in [f"{R}/timing/{root}/{D}/time_{tag}_{dt}.json"] if not full(f)]
+    if name in R27:                                             # the job lists its outputs itself
+        return [f for f in re.findall(r"^EXPECT (\S+)", out, re.M) if not full(f)]
     if name == "mmgen_syngr":
         t = train_of(j, out)
         if not t:
@@ -105,6 +113,8 @@ def missing(j, name, out):
 
 def activity(j, name, out):
     fs = glob.glob(f"{R}/logs/*_{j}.out") + [f for f in glob.glob(f"{R}/logs/syngr*_{j}/*") if not f.endswith("gpu_util.csv")]
+    for g in [f"{R}/logs/r27_{j}/*.log"] + re.findall(r"^ACTIVITY (\S+)", out, re.M):
+        fs += glob.glob(g)
     t = train_of(j, out) if name == "mmgen_syngr" else None
     if t:
         fs += glob.glob(f"{R}/syngr/{t[0]}/{t[1]}/seed{t[2]}/*") + glob.glob(f"{R}/syngr/gate/{t[1]}/{t[0]}/*")
@@ -141,8 +151,8 @@ def scan(old):
                 ev.append((f"{j}:STUCK", f"STUCK {lab}: no output for 30 min after {el / 3600:.1f} h"))
             if el >= 0.85 * secs(lim):
                 ev.append((f"{j}:TIME", f"TIME {lab}: {el / 3600:.1f} h of {secs(lim) / 3600:.1f} h used"))
-            u = [int(m) for m in re.findall(r"^[^,\n]+, (\d+), \d+$", text(f"{R}/logs/syngr_{j}/gpu_util.csv"), re.M)]   # every 10 s
-            if name == "mmgen_syngr" and len(u) >= 360 and sum(u[-360:]) / 360 < 60:
+            u = [int(m) for m in re.findall(r"^[^,\n]+, (\d+), \d+$", (text(f"{R}/logs/syngr_{j}/gpu_util.csv") or text(f"{R}/logs/r27_{j}/gpu_util.csv")), re.M)]   # every 10 s
+            if name in ("mmgen_syngr", "mmgen_r27_pack") and len(u) >= 360 and sum(u[-360:]) / 360 < 60:
                 ev.append((f"{j}:LOWUTIL", f"LOWUTIL {lab}: mean GPU use {sum(u[-360:]) / 360:.0f}% over the last hour (risk of cancellation)"))
             t = train_of(j, out) if name == "mmgen_syngr" else None
             if t:

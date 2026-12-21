@@ -10,6 +10,7 @@ Writes mmgen_runs/plugin/config_diff.json.
 """
 import ast
 import json
+import os
 import sys
 
 import torch
@@ -99,7 +100,7 @@ def main():
                 print(f"   [{cat}] {k}: C={v[0]}  plug-in={v[1]}")
         print(f"   (paths differing: {len(cl['paths'])}, volatile: {sorted(cl['volatile'])})")
     res["all_ok"] = not bad
-    json.dump(res, open(f"{RUNS}/plugin/config_diff.json", "w"), indent=1)
+    json.dump(res, open(os.environ.get("DIFF_OUT", f"{RUNS}/plugin/config_diff.json"), "w"), indent=1)
     print("ALL OK" if not bad else "CONFIG DIFF FAILED: do not train")
     sys.exit(1 if bad else 0)
 

@@ -48,6 +48,9 @@ case $B in
   # <A_k>), plug122s/plug133s = shared-f (<s_k> in both views).
   plug122|plug122s|plug133|plug133s) IDX=.index_${B}_text.json; IIDX=.index_${B}_image.json
                TASKS=seqrec,seqimage,item2image,image2item,fusionseqrec; TESTS="seqrec seqimage"; MC=plain; BS=256; LR=5e-4 ;;
+  # Round 27 (MFD_REPORT §27): MusicRec-style tokenizer (content only, our reimplementation) in the plug-in setting = the plug-in's line, new index
+  musicrec)    IDX=.index_musicrec_text.json; IIDX=.index_musicrec_image.json
+               TASKS=seqrec,seqimage,item2image,image2item,fusionseqrec; TESTS="seqrec seqimage"; MC=plain; BS=256; LR=5e-4 ;;
   # Round 26 T1: SynGR (third_party/SynGR, target domain only), EVALUATION ONLY here (trained by sbatch/syngr/syngr_run.sh through
   # third_party/syngr_wrap/syngr_train.py); OUTROOT=mmgen_runs/syngr/<D>/<SETTING><TFV> (own rule) or .../seed<S>/snaps/ep<EEE> (snapshots).
   syngr)       IDX=.index_lemb_syngr.json; IIDX=.index_vitemb_syngr.json

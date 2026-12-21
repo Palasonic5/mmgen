@@ -4913,3 +4913,34 @@ Reference = the existing run `syngr/Instruments/paper447/seed42`. Each variant c
 Evaluation: `sbatch/syngr/syngr_var_stage.sbatch` + `sbatch/tools/syngr_var.py`, both checkpoint rules (ours = best validation HR@10 over the snapshots every 2 epochs; own = lowest validation loss), paired test
 differences vs the existing run, MQL4GRec and MD-MFD (seed 42). The existing run has only its own-rule result so far; its 55 snapshot validations are part of the queued sweep (27406575–87, 27406590).
 The report tool reproduces the known own-rule contrast (existing − MQL4GRec HR@10 -0.0054 [-0.0085, -0.0023]).
+
+## 27. Round 27: MusicRec-style tokenizer in the plug-in setting (appendix; user spec 2026-12-20) — running
+
+**What it is.** "MusicRec-style tokenizer (content only), our reimplementation": the tokenizer of MusicRec (Zhao et al., AAAI 2026, pp. 16459–16467; no public code) without its collaborative
+alignment, put into the plug-in setting of PLUGIN_REPORT (IDs trained with MQL4GRec's multi-task recipe). Everything but the tokenizer is identical to the plug-in runs. We do not cite MusicRec's numbers:
+the paper adds collaborative signals (SASRec embeddings), which we do not reproduce. Seed 42.
+
+- **Row A**: MusicRec-style tokenizer, Arts / Instruments / Games (`baselines/<D>/musicrec/seed42`).
+- **Row B**: the existing plug-in (MD-RQ-VAE 1+2+2, main variant) on Games (`baselines/Games/plug122/seed42`); Arts / Instruments: PLUGIN_REPORT §3. Only 1+2+2, the better plug-in and MD-MFD's own IDs.
+
+**Tokenizer** (`macrec/cross_index/models/musicrec_tok.py`, driver `musicrec_tok.py`): z_t, z_i in R^32 from per-modality MLP encoders; Linear([z_t; z_i]) in R^64; shared residual quantization 2 x 256 in R^64;
+the remaining residual split into a text and an image half, each with its own 2 x 256 codes in R^32; text decoded from (text half of the summed shared codes + text codes), image likewise; loss = both MSEs + quantization losses (mu 0.25).
+IDs: text `<a_s1><b_s2><c_a><d_b>`, image `<A_s1><B_s2><C_A><D_B>` (shared codes = separate token sets in the two IDs).
+Training = MD-RQ-VAE a05's own loop and settings (target dataset only, inputs scaled to unit RMS, encoder widths, AdamW lr 1e-3, wd 1e-4, batch 2,048, 500 epochs, final epoch, dead-code reset every 10 epochs until 400, seed 42).
+Collisions = the plug-in's two steps: distance reassignment of the full ID, then of each view; the shared codes never change.
+
+**Choices where the description of the paper leaves room.** We worked from the user's summary of Eqs. 2–9; the PDF could not be downloaded here (AAAI's bot check), so items 1–4 were not checked against the text.
+1. Gradient through the residuals: as in the RQ class of all tokenizers here (straight-through; the residual itself carries no gradient). MD-RQ-VAE differs: its branches also take the modality latents.
+2. Weight of the quantization losses: mean over levels and over the three quantizers, weight 1 (MD-RQ-VAE's convention), not a sum.
+3. "Last shared residual" = what is left after both shared levels.
+4. The projection is one linear layer, 64 -> 64, with bias; the first 32 dimensions are the text half.
+5. Input scaling, k-means initialization, dead-code reset: from MD-RQ-VAE (not in the summary).
+6. Collision handling: not specified in the paper; the plug-in's rule.
+7. Checkpoint rule of the generator: the plug-in's (lowest validation loss, patience 10), because the spec asks for a generator identical to the plug-in runs; this is NOT MD-MFD's validation-HR@10 rule.
+8. Generator size: the plug-in's T5 config (d_model 128, 4 + 4 layers); the paper says T5-small.
+9. The paper's multi-modal generation task (interleaved text + image history) has no counterpart in the plug-in task list (seqrec, seqimage, item2image, image2item, fusionseqrec), which stays as it is.
+
+**Checks before training:** the view builder must reproduce the plug-in's locked view files from the MD-RQ-VAE IDs (27421887); config dry runs vs MQL4GRec (only index and vocabulary may differ), file hashes and 5 real optimizer steps inside each training job.
+
+**Jobs:** tokenizers 27421883 / 84 / 85 (Arts / Instruments / Games, CPU), Games plug-in views 27421891 -> training 27421962 (Arts + Instruments), 27421961 (Games, both rows) -> evaluations 27421963–68 -> report 27421969
+(`sbatch/tools/r27_report.py` -> `geo/r27_report.{json,txt}`). GPU jobs submitted with nice 500, i.e. behind all round 26 jobs. One watcher for rounds 26 and 27 (`sbatch/tools/syngr_watch.py`).

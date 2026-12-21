@@ -24,6 +24,7 @@ difference [95% CI] (§1.3), over the same seeds as the row.
 | TIGER (image) | baseline | 3 | 0.0957 / 0.0657 | 0.1139 / 0.0883 | 0.0782 / 0.0415 | — | done | MFD §25.8 |
 | BERT4Rec, SASRec, FDSA, S3-Rec, MISSRec, P5-CID, VIP5 (reported in MACRec, not reproduced) | baseline (reported) | as reported | §4.4 | §4.4 | §4.4 | — (no per-user ranks) | done (copied; † in §4.1; MISSRec provenance §4.4) | BASELINE §13 (MACRec arXiv:2511.15122v2, Table 2) |
 | SynGR (target domain only, official code) | baseline | s42 → 3 | paper setting 0.1153 / 0.0818 (code setting 0.0887 / 0.0575) | paper setting 0.1247 / 0.0977 | — | — | partly done, interim: s42, SynGR's own checkpoint rule, below MD-MFD, MQL4GRec and MACRec with every CI excluding 0 (MFD §26.2); rest pending (round 26 T1: tokenizer done; seed 42 in two settings, code / paper, one job per run, code 27205744 (Games, replaces 27067754: out of memory) / 27067756 / 58, paper 27067755 / 57 / 63; user picks the setting, then seeds 43/44) | MFD §26 |
+| MusicRec-style tokenizer (content only, our reimplementation) in MQL4GRec's recipe; MD-RQ-VAE plug-in on Games | appendix | s42 | — | — | — | — | pending (round 27) | MFD §27 |
 | TIGER (text), lr 1e-3 (side row) | baseline | 3 | 0.0961 / 0.0593 | 0.1120 / 0.0795 | 0.0629 / 0.0328 | — | done | MFD §25.8 |
 | MQL4GRec + EMA (checkpoint by validation HR@10) | baseline control | s42 | 0.1284 / 0.0926 | 0.1307 / 0.1007 | 0.1012 / 0.0549 | +0.0004 [−0.0010, +0.0018] (vs MQL4GRec s42) | done | MFD §25.6 |
 | MACRec + EMA | baseline control | s42 | — | — | — | — | pending results (gates 26695486/87/89 → train 26695491 → stage 26695492) | MFD §25.6 |
@@ -251,7 +252,8 @@ arXiv:2511.15122v2; our code is a fork of MACRec's codebase). TIGER, MQL4GRec an
 the reported ones. src: BASELINE §13.
 
 **Methods not included.** MusicRec's reported numbers are not included: it uses a different information setting (collaborative
-embeddings from a pre-trained SASRec inside the tokenizer). The same holds for RoFiGR (a MISSRec teacher). SynGR is included as a
+embeddings from a pre-trained SASRec inside the tokenizer). A content-only
+MusicRec-style tokenizer (our reimplementation) is tested in the plug-in setting instead (§9, round 27, running). The same holds for RoFiGR (a MISSRec teacher). SynGR is included as a
 reproduced baseline (round 26 T1).
 
 **Learning-rate check** (Arts + Instruments, seed 42, selected on pooled validation HR@10):
@@ -711,6 +713,14 @@ src: `mmgen_runs/geo/r25_report.json` → `r25_sel__ema999hr/datasets/<D>/e6` (d
   AGENTS §1.
 
 ---
+
+### 9.x MusicRec-style tokenizer (draft; results pending, MFD §27)
+
+*Draft appendix paragraph.* MusicRec (Zhao et al., AAAI 2026) also splits item identifiers into shared and modality-specific codes, but it has no public code and adds collaborative signals from a pre-trained
+SASRec, so its reported numbers are not comparable with our content-only setting. We therefore reimplement its tokenizer from the paper without the collaborative alignment (two shared levels on the projected
+concatenation of both modalities, then two text-specific and two image-specific levels on the two halves of the remaining residual) and train the resulting identifiers with MQL4GRec's multi-task recipe,
+exactly as in our plug-in experiment, so that only the tokenizer changes. [Results: table MusicRec-style / MD-RQ-VAE plug-in / MD-MFD / MQL4GRec, three datasets, seed 42, paired CIs — pending.]
+This tests a MusicRec-style tokenizer, not MusicRec itself.
 
 ## 10. Mapping and choices
 

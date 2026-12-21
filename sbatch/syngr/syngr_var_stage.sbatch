@@ -1,6 +1,7 @@
 #!/bin/bash
 # Round 26b Step 2: evaluation chain for the SynGR variants (syngr_var.sbatch), CPU. RUNS="paper447+papera0447" ("+"-separated). Each round submits the
 # missing evaluations (syngr_eval.sbatch, 4 per job; queued ones are skipped by their inflight markers), then itself (ROUND <= 6); nothing missing -> report.
+# VAR_D = dataset (default Instruments); VAR_OWN=1 = lowest-validation-loss checkpoint only (no snapshot sweep).
 #SBATCH --account=torch_pr_69_general
 #SBATCH --partition=cs,cpu_short
 #SBATCH -c 2
@@ -9,7 +10,8 @@
 #SBATCH --job-name=mmgen_syngr_varst
 #SBATCH --output=/scratch/yw8866/mmgen_runs/logs/%x_%j.out
 set -euo pipefail
-: "${RUNS:?}"; ROUND=${ROUND:-1}
+: "${RUNS:?}"; ROUND=${ROUND:-1}; export VAR_D=${VAR_D:-Instruments} VAR_OWN=${VAR_OWN:-0}
+TAG=${RUNS//+/_}; if [ $VAR_D != Instruments ]; then TAG=${VAR_D}_$TAG; fi
 REPO=/scratch/yw8866/mmgen; R=/scratch/yw8866/mmgen_runs
 export TMPDIR=/scratch/yw8866/tmp/slurm_$SLURM_JOB_ID; mkdir -p "$TMPDIR/tools"; cp $REPO/sbatch/tools/*.py $TMPDIR/tools/
 tool() { singularity exec --bind /scratch/yw8866 --overlay /scratch/yw8866/envs/macrec/overlay-25GB-500K.ext3:ro /share/apps/images/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif \
@@ -43,8 +45,8 @@ P
 if [ -n "$IDS" ]; then
   [ "$ROUND" -lt 6 ] || { echo "still missing after 6 rounds, stopping"; exit 1; }
   N=$(RUNS=$RUNS ROUND=$((ROUND + 1)) sbatch --parsable --dependency=afterany:$IDS --export=ALL $REPO/sbatch/syngr/syngr_var_stage.sbatch)
-  echo "--- $(date '+%F %T') SynGR variants $RUNS round $ROUND: evals $IDS; next round $N" | tee -a $R/logs/round26_jobs.txt
+  echo "--- $(date '+%F %T') SynGR variants $VAR_D $RUNS round $ROUND: evals $IDS; next round $N" | tee -a $R/logs/round26_jobs.txt
 else
-  tool report $RUNS | tee $R/geo/r26_syngr_var_${RUNS//+/_}.txt
-  echo "--- $(date '+%F %T') SynGR variants $RUNS: all results in -> geo/r26_syngr_var_${RUNS//+/_}.txt" | tee -a $R/logs/round26_jobs.txt
+  tool report $RUNS | tee $R/geo/r26_syngr_var_$TAG.txt
+  echo "--- $(date '+%F %T') SynGR variants $VAR_D $RUNS: all results in -> geo/r26_syngr_var_$TAG.txt" | tee -a $R/logs/round26_jobs.txt
 fi

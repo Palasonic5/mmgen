@@ -4906,7 +4906,7 @@ So the command shipped for those months did not train SynGR's method. Commit `60
 **For the write-up.** Supported: SynGR's published numbers use six-domain pre-training and a nine-domain tokenizer, ours use target data only, so the two are not directly comparable. Not supported by this step: that the
 published numbers are wrong or were selected on test.
 
-### 26.6 Round 26: SynGR ablation (two single-change runs; Instruments, seed 42, paper setting) — running
+### 26.6 Round 26: SynGR ablation (two single-change runs; seed 42, paper setting; Instruments, then also Arts + Games) — running
 
 Name of this job set (user, 2026-12-20): **"Round 26: SynGR ablation"** (earlier called round 26b, Step 2).
 
@@ -4923,6 +4923,16 @@ Reference = the existing run `syngr/Instruments/paper447/seed42`. Each variant c
 Evaluation: `sbatch/syngr/syngr_var_stage.sbatch` + `sbatch/tools/syngr_var.py`, both checkpoint rules (ours = best validation HR@10 over the snapshots every 2 epochs; own = lowest validation loss), paired test
 differences vs the existing run, MQL4GRec and MD-MFD (seed 42). The existing run has only its own-rule result so far; its 55 snapshot validations are part of the queued sweep (27406575–87, 27406590).
 The report tool reproduces the known own-rule contrast (existing − MQL4GRec HR@10 -0.0054 [-0.0085, -0.0023]).
+
+**Arts and Games added (user, 2026-12-21)**, same two changes, seed 42, one run per GPU:
+
+| dataset | alpha 0 (training → evaluation) | transformers 4.45.0 (training → evaluation) | existing run, own rule, test HR@10 / NDCG@10 |
+|---|---|---|---|
+| Arts | 27475746 → 27475833 | 27475747 → 27475834 | 0.1153 / 0.0818 |
+| Games | 27475748 → 27475835 | 27475750 → 27475836 | pending (27406591) |
+
+Evaluation on Arts and Games uses the lowest-validation-loss checkpoint only (`VAR_OWN=1`; SynGR's own rule), so 2 evaluations per run instead of one per snapshot. The snapshots are kept, so our rule can be
+added later. Games trainings have a 40 h limit (the existing run took 29 h). Existing Arts run − MQL4GRec: test HR@10 -0.0114 [-0.0142, -0.0085]; − MD-MFD: -0.0190 [-0.0221, -0.0157].
 
 ## 27. Round 27: MusicRec-style tokenizer in the plug-in setting (appendix; user spec 2026-12-20) — running
 

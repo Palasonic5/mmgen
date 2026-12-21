@@ -1,4 +1,5 @@
-"""Round 26b Step 2 (§26.6): evaluation planning + report for the SynGR paper-setting variants, one dataset (Instruments), seed 42 (CPU).
+"""Round 26b Step 2 (§26.6): evaluation planning + report for the SynGR paper-setting variants, one dataset (env VAR_D, default Instruments), seed 42 (CPU).
+VAR_OWN=1: only the lowest-validation-loss rule (no snapshot evaluations are planned).
   syngr_var.py plan <run+run+...>    -> prints JSON {"untrained": [...], "todo": [[D, S, OUTROOT, splits], ...]}
                                     own rule = run dir (valid + test); every snapshot: valid; best validation HR@10 snapshot: test
   syngr_var.py report <run+run+...>  -> geo/r26_syngr_var.json + table: metrics (both checkpoint rules), epochs, paired differences vs paper447 / MQL4GRec / MD-MFD
@@ -12,7 +13,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import syngr_report as S  # noqa: E402
 
-E, RM, D, SEED, BASE = S.E, S.RM, "Instruments", 42, "paper447"
+E, RM, D, SEED, BASE = S.E, S.RM, os.environ.get("VAR_D") or "Instruments", 42, "paper447"
+OWN, SUF = os.environ.get("VAR_OWN") == "1", "" if D == "Instruments" else f"_{D}"
 
 
 def plan(runs):
@@ -25,6 +27,8 @@ def plan(runs):
         miss = [sp for sp in ("valid", "test") if not S.merged(S.rd(D, SEED), sp)]
         if miss:
             out["todo"].append([D, SEED, f"{S.R}/syngr/{D}/{r}", "+".join(miss)])
+        if OWN:
+            continue
         b, sn = S.best_snapshot(D, SEED)
         out["todo"] += [[D, SEED, os.path.dirname(p), "valid"] for p in sn.values() if not S.merged(p, "valid")]
         if b is not None and not S.merged(sn[b], "test"):
@@ -64,7 +68,7 @@ def report(runs):
                 z = {k: E.strat_boot({D: S.FN[k](a) - S.FN[k](b)}, np.random.default_rng(0)) for k in ("hr10", "ndcg10")}
                 res["paired_test"][f"{rule}: {r} - {n}"] = z
                 print(f"[{rule}] {r} - {n}: HR@10 {E.fmt(z['hr10'])}, NDCG@10 {E.fmt(z['ndcg10'])}")
-    json.dump(res, open(f"{S.R}/geo/r26_syngr_var.json", "w"), indent=1, default=float)
+    json.dump(res, open(f"{S.R}/geo/r26_syngr_var{SUF}.json", "w"), indent=1, default=float)
 
 
 if __name__ == "__main__":

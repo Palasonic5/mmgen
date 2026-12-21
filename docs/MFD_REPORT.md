@@ -4767,6 +4767,25 @@ evaluation + T3 first (Slurm refuses `scontrol top`, so the queue order itself c
   loop. Both running jobs switched in place at their checkpoints (epoch 1 Games paper, epoch 4 Arts code). Now 95% / 99% GPU use; **0.36 s / step = ~9 min per
   epoch (Games paper), 2.7 s / step = ~3.5 min per epoch (Arts code)**: at most ~29 h / ~12 h for 200 epochs, i.e. ONE part each. This replaces the 30–390 h estimate above.
 
+- **2026-12-20, first accuracy, interim (seed 42, SynGR's OWN rule = lowest validation loss; paired 95% CI on the same users).** Evaluated before the
+  automatic stage, with the same script (jobs 27341849 / 50, 27347072); Instruments code (27357868) and both Games runs pending; our rule (best validation
+  HR@10) and the T2 gate need all three datasets of a setting.
+
+  | run | best epoch / run | valid HR@10 / NDCG@10 | test HR@1 / 5 / 10 | test NDCG@5 / 10 |
+  |---|---|---|---|---|
+  | Arts, code | 190 / 200 | 0.1071 / 0.0705 | 0.0327 / 0.0661 / 0.0887 | 0.0503 / 0.0575 |
+  | Arts, paper | 123 / 133 | 0.1353 / 0.0957 | 0.0570 / 0.0894 / 0.1153 | 0.0735 / 0.0818 |
+  | Instruments, paper | 101 / 111 | 0.1535 / 0.1185 | 0.0779 / 0.1050 / 0.1247 | 0.0914 / 0.0977 |
+
+  | test HR@10 difference | vs MD-MFD | vs MQL4GRec | vs MACRec |
+  |---|---|---|---|
+  | Arts, paper | -0.0190 [-0.0221, -0.0157] | -0.0114 [-0.0142, -0.0085] | -0.0124 [-0.0152, -0.0094] |
+  | Arts, code | -0.0456 [-0.0491, -0.0420] | -0.0380 [-0.0411, -0.0347] | -0.0390 [-0.0424, -0.0356] |
+  | Instruments, paper | -0.0108 [-0.0139, -0.0076] | -0.0054 [-0.0085, -0.0023] | -0.0074 [-0.0106, -0.0043] |
+
+  Arts, paper - code: +0.0266 [+0.0239, +0.0293]. NDCG@10 has the same signs, every CI excludes 0. The code setting makes 79 updates per epoch on Arts, the paper
+  setting 631 (undertraining is the likely, untested, reason for the gap between the settings).
+
 ### 26.3 T3 FP32 / FP16 latency (main latency result: H200, done 2026-12-19, all three datasets; SynGR pending)
 
 NVIDIA H200, jobs 26994964 (Arts) / 26994966 (Instruments) / 26994968 (Games) (the H200 jobs started before the A100 ones), 3 passes, end-to-end ms/user; batch 1 on 2,000 users, batch 64 on 6,400.

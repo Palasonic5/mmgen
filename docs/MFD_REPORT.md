@@ -4832,11 +4832,21 @@ only within this job, never with the H200 table. Files `timing/r26_syngr/Arts/ti
 | SynGR (official Python trie) | 1 | 153.04 | 175.62 | 0.9926 | 0.0875 / 0.0880 | 7.8x / 8.1x |
 | SynGR (official Python trie) | 64 | 80.51 | 79.65 | 0.9925 | 0.0917 / 0.0920 | 15.7x / 23.0x |
 
-**Caveat: not like for like.** SynGR ran with the official Python trie constraint, MQL4GRec with our output-identical GPU-side one. MQL4GRec with the official
-constraint takes 78.8 ms at batch 64 in the same job (the anchor, 512 users, FP32), i.e. about SynGR's 80.5: the difference is the constraint code, not the
-method. The SynGR speedups above are therefore vs its OFFICIAL inference. The like-for-like number uses `SynGRfast` (same GPU-side trie): Arts rerun 27345630
-(MD-MFD + MQL4GRec + SynGRfast in one job, `time_mdmfd_cfast_syngrfast_*`), and the Instruments / Games joint jobs use it from the start (drivers 27345632 / 33
-replace 27207979 / 77). Check when it lands: SynGRfast top-10 lists == SynGR's on the same users.
+**Like for like (2026-12-20, job 27345630, NVIDIA A100-SXM4-80GB, 1 pass, same users): the SynGR numbers to quote.** The table above ran SynGR with the official Python trie constraint and MQL4GRec with our
+GPU-side one, so its SynGR speedups (7.8x / 15.7x, 8.1x / 23.0x) are only vs SynGR's official code. Here SynGR uses the same GPU-side constraint (`SynGRfast`). Its top-10 lists equal the official ones for every user
+(2,000 at batch 1, 6,400 at batch 64, FP32 and FP16: same order, 0 differences). Files `timing/r26_syngr/Arts/time_mdmfd_cfast_syngrfast_{fp32,fp16}.json`.
+
+| Arts (A100) | batch | FP32 | FP16 | top-10 overlap FP16 / FP32 | MD-MFD speedup FP32 / FP16 |
+|---|---|---|---|---|---|
+| MD-MFD (K = 50) | 1 | 21.11 | 23.78 | 0.9972 | |
+| MD-MFD (K = 50) | 64 | 5.17 | 3.53 | 0.9966 | |
+| MQL4GRec (GPU-constrained) | 1 | 154.87 | 180.18 | 0.9936 | 7.3x / 7.6x |
+| MQL4GRec (GPU-constrained) | 64 | 66.42 | 66.97 | 0.9936 | 12.9x / 19.0x |
+| SynGR (GPU-constrained) | 1 | 154.97 | 181.72 | 0.9926 | **7.3x / 7.6x** |
+| SynGR (GPU-constrained) | 64 | 66.76 | 67.52 | 0.9925 | **12.9x / 19.1x** |
+
+SynGR costs the same as MQL4GRec at inference (same two beam searches). FP16 moves HR@10 by at most 0.0005. MD-MFD's batch-64 lead is smaller on the A100 than on the H200 (21.8x vs MQL4GRec), so never mix the two tables.
+Instruments: 27357660 (queued); Games: after its code-setting training (driver 27345633).
 
 ### 26.5 Round 26b, Step 1: SynGR's pre-training and setup, code reading (2026-12-20, no runs)
 

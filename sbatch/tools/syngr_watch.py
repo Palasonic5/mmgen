@@ -168,6 +168,9 @@ def scan(old):
                     ev.append((f"{j}:RESUME", f"RESUME-TEST {'ok' if r_['ok'] else 'FAILED'} {lab}: max loss diff {r_.get('max_loss_diff')}, max weight diff {r_.get('max_weight_diff')}, on {r_['device']}"))
         elif s == "COMPLETED":
             miss = missing(j, name, out)
+            if miss and f"{j}:END" not in old:                  # new files can show up late on /scratch: look again before raising EMPTY
+                time.sleep(45)
+                miss = missing(j, name, text(next(iter(glob.glob(f"{R}/logs/*_{j}.out")), "")))
             t = train_of(j, out) if name == "mmgen_syngr" else None
             if t and not miss and not full(f"{R}/syngr/{t[0]}/{t[1]}/seed{t[2]}/model.safetensors"):
                 lab = "(one part, to be resumed) " + lab

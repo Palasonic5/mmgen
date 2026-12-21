@@ -896,3 +896,4 @@ commit. Internal codes appear there only in its §10 mapping table.**
 | (this) | SynGR wrapper: training_step call works with transformers 4.45 (user OK); 4.45.0 run 27420952 queued |
 | (this) | §26.6 job set named "Round 26: SynGR ablation" (user) |
 | (this) | Round 27: musicrec_tok.py, models/musicrec_tok.py, sbatch/r27/, tools/r27_report.py, run_baseline.sh B=musicrec; one watcher for rounds 26 + 27 |
+| (this) | §27 tokenizer table (3 datasets), watcher rechecks before EMPTY |

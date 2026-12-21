@@ -4944,3 +4944,15 @@ Collisions = the plug-in's two steps: distance reassignment of the full ID, then
 
 **Jobs:** tokenizers 27421883 / 84 / 85 (Arts / Instruments / Games, CPU), Games plug-in views 27421891 -> training 27421962 (Arts + Instruments), 27421961 (Games, both rows) -> evaluations 27421963–68 -> report 27421969
 (`sbatch/tools/r27_report.py` -> `geo/r27_report.{json,txt}`). GPU jobs submitted with nice 500, i.e. behind all round 26 jobs. One watcher for rounds 26 and 27 (`sbatch/tools/syngr_watch.py`).
+
+**Tokenizer results (2026-12-20, 500 epochs, CPU 13–16 min each; `r27/<D>/views.json`).** The view-builder check passed: it reproduces the plug-in's locked Instruments files exactly (27421887).
+Collision rate = 1 - distinct IDs / items, on the raw codes, before any reassignment; the shared codes never changed and every final text and image ID is unique.
+
+| dataset | codes used per level (of 256) | perplexity, shared 1 / shared 2 / specific levels | collision: full ID | text ID | image ID | items changed in the view step, text / image | reconstruction cosine, text / image |
+|---|---|---|---|---|---|---|---|
+| Arts | 256 at all 6 levels | 219 / 247 / 241–244 | 1.30% | 2.41% | 3.27% | 172 / 251 | 0.963 / 0.895 |
+| Instruments | 255 (shared 1), else 256 | 211 / 246 / 237–242 | 0.74% | 1.30% | 2.03% | 57 / 106 | 0.959 / 0.915 |
+| Games | 256 at all 6 levels | 218 / 241 / 226–237 | 1.32% | 2.23% | 6.38% | 239 / 787 | 0.950 / 0.916 |
+
+MD-RQ-VAE 1+2+2 for reference: full-ID collision 0.57% / 0.38% / 1.02%, reconstruction cosine 0.968 / 0.914, 0.960 / 0.915, 0.956 / 0.918 (Arts / Instruments / Games), with one code fewer per item (5 vs 6)
+and view IDs of 3 instead of 4 codes. Games plug-in views (Row B): 280 text and 1,503 image IDs changed (3.89% / 19.18% of items share a view before), all unique.

@@ -4837,3 +4837,61 @@ constraint takes 78.8 ms at batch 64 in the same job (the anchor, 512 users, FP3
 method. The SynGR speedups above are therefore vs its OFFICIAL inference. The like-for-like number uses `SynGRfast` (same GPU-side trie): Arts rerun 27345630
 (MD-MFD + MQL4GRec + SynGRfast in one job, `time_mdmfd_cfast_syngrfast_*`), and the Instruments / Games joint jobs use it from the start (drivers 27345632 / 33
 replace 27207979 / 77). Check when it lands: SynGRfast top-10 lists == SynGR's on the same users.
+
+### 26.5 Round 26b, Step 1: SynGR's pre-training and setup, code reading (2026-12-20, no runs)
+
+Sources: SynGR `third_party/SynGR` @`60c76cb` (paths below are relative to it) and its git history; MQL4GRec @`5ad9c27` (prefix `MQL:`); arXiv 2605.18920v2 and
+2504.05314 (HTML versions).
+
+**Claims**
+
+| # | claim | verdict | evidence |
+|---|---|---|---|
+| 1 | Pre-training setup | confirmed, one addition | six domains `script/pretrain.sh:17`; tasks `seqrec,seqimage` `:14`; 30 epochs, lr 1e-3, 2048 per device x 3 GPUs, wd 0.01, fp16 `:7-9,23,28-31,40`; plain `T5ForConditionalGeneration` `pretrain.py:65-68`; early stopping commented out `:92,130`; best checkpoint = `load_best_model_at_end`, no metric given, so validation loss `:122`, on the six domains' `seqrec` validation items `utils.py:257-261`. **Addition:** gradient accumulation defaults to 2 (`utils.py:84`), so the effective batch is 12,288, not 6,144. Schedule: constant after a warmup of about one epoch (`pretrain.py:94,106,110`) |
+| 2 | Checkpoint path inside the MQL4GRec repo, own script writes `pretrain2`, so MQL4GRec's run is reused | partly | Paths confirmed: `script/finetune.sh:18`, `script/pretrain.sh:19`. Code identical: `pretrain.py` and `config/` have no diff; `Collator` and `SeqRecDataset` (all that pre-training uses) differ in comments / blank lines only. **But the path does not look like MQL4GRec's own run:** `ckpt_b2048_..._30` follows SynGR's naming (`pretrain.sh:19`, with the epoch suffix); MQL4GRec's script gives `ckpt_b1024_...` without it (`MQL:scripts/pretrain.sh:6,18`). SynGR's tokenizer log is under the same folder (`index/script/run_cross_rqvae.sh:1`), so that folder looks like the authors' working copy of MQL4GRec. Most likely their own pre-training with MQL4GRec's code; not provable from the repo |
+| 3 | Tokenizer | partly | Confirmed: `--use_cross_rq`, 4 x 256, nine domains jointly incl. the three targets, item text / image embeddings only (`run_cross_rqvae.sh:3,10,16-17,21`; `index/datasets.py:163-200`). **Wrong:** contrast weights are not 0.001 in effect. The two flags are parsed (`index/main.py:49-50`) but not passed to the model (`:77-92`), so 1.0 / 1.0 applies (`index/models/cross_rqvae.py:28-29,142-143`). "MACRec-style": same class name and structure, but a different contrastive loss: SynGR pulls an item's own text and image together within the batch (`cross_rqvae.py:120-139`), whereas MACRec contrasts within each modality, with positives from the other modality's clusters (`cross_index/models/rqvae.py:98-150` of its repo). The README instead runs `index/script/run.sh`, i.e. MQL4GRec's two separate RQ-VAEs. **Shared vocabulary:** needed for the transfer to mean anything, not enforced by the code: pre-training adds the full `<a_0>...<D_255>` list whatever the tokenizer (`data.py:87-96`), so mismatched SIDs would load silently. The file names do differ: `.index_lemb.json` (`pretrain.sh:11`) vs `.index_lemb_256_dis_all_right.json` (`finetune.sh:7`) |
+| 4 | Fine-tuning and selection | confirmed for the current script | `finetune.sh:11,18,30-45`; `finetune_mask.py:120,146-147,156`. Validation loss is the plain cross-entropy, no synergy term (`models/model.py:97`). `--temperature` is parsed but never passed (`finetune_mask.py:83-97`); the default 0.07 is the same value. Only training and validation data are loaded (`utils.py:164-213`). See "Shipped task list" below |
+| 5 | Evaluation | confirmed | trie `test_ddp_save.py:69-75`, beam 20 on both lists `finetune.sh:47-78`; `--filter_items` sets out-of-catalog IDs to -1000 (`evaluate.py:40-43`), which never happens under the trie; no history filtering. `test_ddp_save.py` and `evaluate.py` have no diff with MQL4GRec; `ensemble.py` differs only in taking the beam size from the argument instead of a fixed 20, so the merge is identical at beam 20 |
+| 6 | No released checkpoint or tokenizer | confirmed | nothing in the README or file tree (only the T5 text vocabulary in `config/ckpt`). MQL4GRec's README does link a Google Drive folder with pre-trained checkpoints (`MQL:README.md:39-40`; contents not opened) |
+
+**Open questions**
+
+- **a. Batch.** Shipped: 2 GPUs x 2,048 x accumulation 2 = **8,192** (`finetune.sh:13,24`, `utils.py:84`), 8x the paper's 1,024. The sources disagree: the paper says both "fix the batch
+  size to 1024" and "selected from {512, 1024}"; the README lists {128, 256, 512}. The shipped alpha 0.1 is also outside the paper's grid (max 0.009).
+- **b. Target data in pre-training.** None in the sequences: only the six source domains are read, for training and validation (`utils.py:222-261`), and each source user's last two items are
+  left out of training. Three qualifications: (i) the joint tokenizer does see the content of all target items, incl. items that occur only as test
+  targets (no interactions; our target-only tokenizers do too); (ii) the same Amazon reviewer, or an item listed in two categories, may appear in a source and a target domain.
+  The processing neither removes nor links them, and we do not have the source data to count them; (iii) no global time cut, so source interactions can be later than target test interactions.
+- **c. Data processing.** No difference: `amazon18_data_process.py` and `utils.py` in `data_process/` have no diff with MQL4GRec (same filtering, 5-core, duplicate removal, leave-one-out). Both ship
+  with the domain list set to `['Home']` (`amazon18_data_process.py:283`), so neither reproduces the nine domains without an edit. MQL4GRec's released Instruments interactions are byte-identical to ours.
+- **d. Other fine-tuning differences from MQL4GRec** (its `finetune.py` is unchanged in SynGR; `finetune_mask.py` changes the model, collator and one DDP flag):
+  (1) tasks: SynGR drops `item2image`, `image2item` and `fusionseqrec` and adds `seqitem2image`, `seqimage2item`, which together are what `fusionseqrec` samples at random, so twice as many cross-modal examples (`data.py:638-683`);
+  (2) tokenizer: cross-modal, vs two separate RQ-VAEs;
+  (3) batch 8,192 vs 512 in MQL4GRec's paper (its script leaves the variable undefined); (4) fp16 on vs off;
+  (5) the triple-view loss covers every example of a batch that contains a masked task, not only the masked ones (§26.0 item 10);
+  (6) different pre-training batch (12,288 vs 8,192 in MQL4GRec's script, 4,096 in its paper).
+  Same: backbone config, lr, wd, cosine schedule, warmup ratio, epochs, patience, selection rule, seed default 42.
+- **e. Selection on test.** Nothing in the code selects on test: one test pass after training (`finetune.sh:47-86`), one seed, one prompt, so its mean / min / max are the same number. What cannot be ruled out:
+  no released script computes validation HR or NDCG (`load_test_dataset` always uses `mode="test"`, `utils.py:265-273`), while the paper says configurations were "selected based on validation performance"
+  without naming the metric; `test_ddp_save.sh:12` and `ensemble.sh:12` point at hand-picked, time-stamped run folders. This is missing information, not evidence of test selection. The paper gives no seeds or variances.
+
+**Shipped task list (found in the git history).** From the first commit (2026-01-23) until 2026-08-12, `finetune.sh` listed `seqrec,seqimage,seqitem2image,seqimage2item,item2image,image2item`, without `masktext` / `maskimg`.
+With those tasks no example has a unimodal input, the collator passes `None` (`collator.py:122-123,145-155`) and the model takes the plain T5 path (`models/model.py:97-103`): no masking, no synergy loss.
+So the command shipped for those months did not train SynGR's method. Commit `60c76cb` (the one we use) fixed the list. Which list produced the paper's numbers is unknown.
+
+**Sanity check of the pre-training argument (user's inference): the conclusion holds, with these corrections.**
+
+- 0.1768 / 0.1375 = 1.2858: confirmed (SynGR Table 1; 0.1375 is MQL4GRec's Table 1 value).
+- 0.1291 is not from MQL4GRec's paper: it is MACRec's rerun of MQL4GRec without pre-training, so 0.1291 -> 0.1375 mixes two papers. MQL4GRec's own ablation (Tables 4 and 8, same tasks with vs without pre-training, before
+  merging the lists) gives nearly the same: Instruments text +0.0080, image +0.0042. Its other domains gain less: Arts +0.0021 / +0.0006, Games -0.0015 / -0.0030.
+- 0.1247 + 0.008 = **0.133** (0.1328 as a ratio, 0.1331 with +0.0084), not 0.135. About 0.044 of the 0.052 gap to 0.1768 would remain.
+- "Pre-training alone is unlikely to explain the gap" is reasonable, not proven: it assumes SynGR gains from pre-training about as much as MQL4GRec, and SynGR reports no run without pre-training.
+- Other open differences between our run and theirs: transformers 4.47 instead of 4.45 (their README warns of "a significant decline" above 4.45; our 4.45 runs were cancelled before starting, so this is untested for SynGR),
+  the 9-domain tokenizer, and hyperparameters the paper leaves unstated.
+- **Their Instruments row is unusual in itself.** If hits do not become more frequent from rank 2 to rank 5, HR@1 0.0850 and HR@5 0.1321 imply NDCG@5 >= 0.1079; the reported value is 0.1045 (Arts: >= 0.0923 vs 0.0919, Games consistent).
+  Rounding cannot explain it. It would need more hits at ranks 4-5 than at 2-3. The four of our own rows checked (SynGR Arts code / paper and Instruments paper, MQL4GRec Instruments), and the published TIGER, MQL4GRec and MACRec rows on all three datasets, satisfy the bound, but the copied MISSRec rows (and one FDSA, one P5-CID row) do not.
+  It is a reason for caution about the Instruments numbers, not proof of an error.
+- SynGR's Table 1 compares pre-trained SynGR and pre-trained MQL4GRec with MACRec's 0.1363, from a paper that trained MQL4GRec without pre-training for fairness; the gain over MACRec there may thus include pre-training.
+
+**For the write-up.** Supported: SynGR's published numbers use six-domain pre-training and a nine-domain tokenizer, ours use target data only, so the two are not directly comparable. Not supported by this step: that the
+published numbers are wrong or were selected on test.

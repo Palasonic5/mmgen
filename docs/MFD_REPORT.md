@@ -4896,7 +4896,9 @@ So the command shipped for those months did not train SynGR's method. Commit `60
 **For the write-up.** Supported: SynGR's published numbers use six-domain pre-training and a nine-domain tokenizer, ours use target data only, so the two are not directly comparable. Not supported by this step: that the
 published numbers are wrong or were selected on test.
 
-### 26.6 Round 26b, Step 2: two single-change runs of SynGR (Instruments, seed 42, paper setting) — running
+### 26.6 Round 26: SynGR ablation (two single-change runs; Instruments, seed 42, paper setting) — running
+
+Name of this job set (user, 2026-12-20): **"Round 26: SynGR ablation"** (earlier called round 26b, Step 2).
 
 **Transformers version of the existing SynGR runs: 4.47.0, all six** (`transformers_version` in every run's saved config; also in the gate files `syngr/gate/<run>/<D>/smoke.json` and, for the
 Instruments paper run 27067763, `transformers_pin` 447 with an empty PYTHONPATH in `run_cmd.json`).

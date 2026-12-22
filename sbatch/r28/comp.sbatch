@@ -18,7 +18,7 @@ module purge
 [ -f "$HOME/.config/mmgen/paths.sh" ] && source "$HOME/.config/mmgen/paths.sh"
 export MMGEN_ROOT="${MMGEN_ROOT:-/scratch/${USER}}"
 REPO=$MMGEN_ROOT/mmgen
-RUNS=$MMGEN_ROOT/mmgen_runs/r28
+RUNS="${R28_RUNS:-$MMGEN_ROOT/mmgen_runs/r28}"
 SIF=/share/apps/images/cuda12.1.1-cudnn8.9.0-devel-ubuntu22.04.2.sif
 OVERLAY=$MMGEN_ROOT/envs/macrec/overlay-25GB-500K.ext3
 export USE_TF=0 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 WANDB_MODE=offline

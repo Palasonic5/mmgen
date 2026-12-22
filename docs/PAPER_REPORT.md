@@ -423,7 +423,7 @@ MISSRec arXiv:2308.11175v2 (Table 1, §3, §4.2).
 
 src: MDRQVAE_REPORT §5–5.1; MFD §19.10, §24.6.1, §24.7.5, §25.8; AGENTS §7 (multi-view chain s42: Arts 0.1061, Instruments 0.1188).
 
-### 5.2 Component ablations under the final recipe (lr 2e-3 + EMA + HR checkpoint; seed 42)
+### 5.2 Component ablations under the final recipe (EMA + HR checkpoint; lr 2e-3 and 5e-4; seed 42)
 
 Each row removes one component of MD-MFD and keeps the rest of the recipe. Test HR@10 / NDCG@10:
 

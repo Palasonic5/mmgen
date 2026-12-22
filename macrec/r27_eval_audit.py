@@ -110,6 +110,7 @@ def extract_branch_components(popt: P1aOpt, ds, coll, K=50, bs=256, restrict=Fal
         cx = popt._crosskv(enc, m)
         rows0 = torch.arange(B, device=dev)
         h0, K0, V0 = popt._depth(torch.full((B, 1), popt.start, device=dev, dtype=torch.long), 0, [], rows0, cx)
+        K0, V0 = [k[:, 0] for k in K0], [v[:, 0] for v in V0]
         lpf = popt._out(h0[:, 0], [cat.tok[0]], restrict)[0]
         fsel = lpf.topk(min(K, lpf.shape[1]), dim=-1).indices
         K_eff = fsel.shape[1]

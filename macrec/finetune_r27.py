@@ -65,8 +65,8 @@ if __name__ == "__main__":
     if USE_LSS:
         _orig_infer = r23_p1aopt.P1aOpt.infer
 
-        def _infer_restricted(self, ids, mask, K=50, w=(0.5, 0.5), restrict=False, times=None, counts=None):
-            return _orig_infer(self, ids, mask, K=K, w=w, restrict=True, times=times, counts=counts)
+        def _infer_restricted(self, ids, mask, K, w_t=0.5, w_i=0.5, restrict=False, enc=None, st=None, counts=None):
+            return _orig_infer(self, ids, mask, K, w_t=w_t, w_i=w_i, restrict=True, enc=enc, st=st, counts=counts)
 
         r23_p1aopt.P1aOpt.infer = _infer_restricted
 

@@ -427,28 +427,31 @@ src: MDRQVAE_REPORT §5–5.1; MFD §19.10, §24.6.1, §24.7.5, §25.8; AGENTS �
 
 Each row removes one component of MD-MFD and keeps the rest of the recipe. Test HR@10 / NDCG@10:
 
-| model | Arts | Instruments | Games | Δ HR@10 vs MD-MFD (Arts / Instruments) |
-|---|---|---|---|---|
-| MD-MFD | 0.1343 / 0.0979 | 0.1355 / 0.1045 | 0.1079 / 0.0569 | — |
-| w/o codebook-initialized embeddings | 0.1188 / 0.0833 | 0.1141 / 0.0887 | paused | −0.0155 / −0.0214 |
-| w/o item-level encoder | 0.1278 / 0.0898 | 0.1138 / 0.0864 | paused | −0.0065 / −0.0217 |
-| w/o multi-view history | 0.1285 / 0.0948 | 0.1323 / 0.1033 | paused | −0.0058 / −0.0032 |
-| MD-RQ-VAE + sequential decoding, lr 2e-3 | 0.0746 / 0.0415 | 0.1089 / 0.0835 | 0.0474 / 0.0243 | −0.0597 / −0.0266 |
-| MD-RQ-VAE + sequential decoding, lr 5e-4 (chosen on validation) | 0.1089 / 0.0764 | 0.1225 / 0.0953 | 0.0926 / 0.0481 | −0.0254 / −0.0130 (Games −0.0153) |
+| model | lr | Arts | Instruments | Games | Δ HR@10 vs MD-MFD (Arts / Instruments) |
+|---|---|---|---|---|---|
+| MD-MFD | 2e-3 | 0.1343 / 0.0979 | 0.1355 / 0.1045 | 0.1079 / 0.0569 | — |
+| w/o codebook-initialized embeddings | 2e-3 | 0.1188 / 0.0833 | 0.1141 / 0.0887 | unfinished | −0.0155 / −0.0214 |
+| | 5e-4 | unfinished | **0.1304 / 0.1008** | unfinished | — / **−0.0051** |
+| w/o item-level encoder | 2e-3 | **0.1278 / 0.0898** | 0.1138 / 0.0864 | unfinished | **−0.0065** / −0.0217 |
+| | 5e-4 | 0.1214 / 0.0860 | **0.1277 / 0.0990** | unfinished | −0.0129 / **−0.0078** |
+| w/o multi-view history | 2e-3 | 0.1285 / 0.0948 | **0.1323 / 0.1033** | unfinished | −0.0058 / **−0.0032** |
+| | 5e-4 | unfinished | 0.1197 / 0.0955 | unfinished | — / −0.0158 |
+| MD-RQ-VAE + sequential decoding | 2e-3 | 0.0746 / 0.0415 | 0.1089 / 0.0835 | 0.0474 / 0.0243 | −0.0597 / −0.0266 |
+| | 5e-4 | **0.1089 / 0.0764** | **0.1225 / 0.0953** | **0.0926 / 0.0481** | **−0.0254 / −0.0130** (Games −0.0153) |
 
-- **Validation agrees in sign everywhere** (MD-MFD vs ablations, Arts / Instruments valid HR@10):
-  - MD-MFD 0.1511 / 0.1658;
-  - w/o init 0.1380 / 0.1433;
-  - w/o item-level 0.1460 / 0.1466;
-  - w/o multi-view 0.1453 / 0.1636.
-- **Sequential decoding at lr 2e-3:** best validation HR@10 is far below MD-MFD (Arts 0.0935, Games 0.0526 vs 0.151 / 0.121). This is
-  consistent with §5.3: the chain does not tolerate lr 2e-3. The fair
-  comparison is its lr 5e-4 row (validation 0.1313 / 0.1500 / 0.1063); MD-MFD still leads it on every dataset (point estimates, CIs pending).
-- **Second row at lr 5e-4** (each ablated model's own stable lr, + EMA + HR checkpoint): paused (Instruments done, MFD §25.7 update; Arts / Games cancelled;
-  sequential decoding done on all three datasets).
-- Paired CIs and gradient-norm statistics follow when the rows complete.
+Bold = the lr that validation HR@10 picks for that model and dataset, where both lrs finished; that is the fair row. On Arts, only w/o item-level and sequential decoding have both lrs.
 
-src: MFD §25.7 (interim 2026-12-17); seed 42.
+- **Validation HR@10** (Arts / Instruments): MD-MFD 0.1511 / 0.1658. At lr 2e-3: w/o init 0.1380 / 0.1433, w/o item-level 0.1460 / 0.1466,
+  w/o multi-view 0.1453 / 0.1636, sequential 0.0935 / 0.1370 (Games 0.0526). At lr 5e-4: w/o init — / 0.1587, w/o item-level 0.1414 / 0.1586,
+  w/o multi-view — / 0.1505, sequential 0.1313 / 0.1500 (Games 0.1063). Every ablation is below MD-MFD on validation too.
+- **The lr 2e-3 rows alone overstate two components.** On Instruments, validation picks lr 5e-4 for w/o codebook init and w/o item-level encoder, and
+  there MD-MFD leads by only 0.0051 / 0.0078 test HR@10 (0.0214 / 0.0217 at lr 2e-3). The multi-view gap stays small at either lr (picked: 2e-3, 0.0032).
+- **Sequential decoding** does not tolerate lr 2e-3 (§5.3); validation picks lr 5e-4 on all three datasets, and MD-MFD still leads it on every dataset.
+- **Unfinished** = cancelled or cut off when the ablations were paused (user, 2026-12-18; Games lr 2e-3: time limit / launch crash; Arts lr 5e-4 for w/o init and
+  w/o multi-view, Games lr 5e-4: cancelled for SynGR). No new ablation runs since.
+- Point estimates only: no paired CIs and gradient-norm statistics yet.
+
+src: MFD §25.7 (interim 2026-12-17, lr 5e-4 update 2026-12-18, sequential decoding 2026-12-19); seed 42.
 
 ### 5.3 Learning-rate specificity (seed 42, 3 datasets; default lr 5e-4 → 2e-3, loss checkpoint)
 
